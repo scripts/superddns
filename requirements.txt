@@ -1,0 +1,8 @@
+requests>=2.31
+PyYAML>=6.0
+Flask>=3.0
+bcrypt>=4.1
+publicsuffixlist>=1.0
+idna>=3.6
+dnspython>=2.6
+psutil>=5.9

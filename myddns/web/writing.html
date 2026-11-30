@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="supperddns" />
+  <title data-i18n="DocTitleSettings">supperddns · Settings</title>
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link class="theme" rel="stylesheet" type="text/css" href="./static/common.css" />
+  <link rel="stylesheet" href="./static/bootstrap.min.css" />
+  <link rel="stylesheet" href="./static/redesign.css" />
+  <script src="./static/constant.js"></script>
+  <script src="./static/utils.js"></script>
+  <script src="./static/i18n.js"></script>
+  <script src="./static/tooltips.js"></script>
+</head>
+
+<body>
+  <header>
+    <div class="navbar navbar-dark bg-dark shadow-sm">
+      <div class="button-container container d-flex justify-content-between align-items-center flex-wrap">
+        <a href="./" class="navbar-brand d-flex align-items-center">
+          <img class="brand-logo" src="./static/logo.png" alt="supperddns logo" width="26" height="26" />
+          <strong>supperddns</strong>
+        </a>
+        <div class="top-actions d-flex align-items-center flex-wrap ml-auto">
+          <a href="./" class="md-nav-link active" data-i18n="NavSettings">Settings</a>
+          <a href="./dashboard" class="md-nav-link" data-i18n="NavDashboard">Dashboard</a>
+          <button data-i18n="Logs" class="btn btn-info btn-sm" id="logsBtn" data-toggle="tooltip" data-placement="bottom">
+            Logs
+          </button>
+          <span class="badge badge-secondary">{{.Version}}</span>
+          <select class="action-button lang-select" id="langSelect" data-toggle="tooltip" data-placement="bottom"
+            data-i18n-attr="title:languageSelectTooltip" aria-label="Language">
+            <option value="zh" data-i18n="LangZh">Chinese</option>
+            <option value="en">English</option>
+          </select>
+          <a href="./logout" class="action-button action-button-text logout-button" data-i18n="Logout">
+            Logout
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main role="main">
+    <div id="mask" style="visibility: hidden"></div>
+    <div class="md-shell">
+      <aside class="md-side" aria-label="Page navigation">
+        <span class="md-side__title" data-i18n="SideNavTitle">SECTIONS</span>
+        <a href="#sec-dns" data-tab="dns" class="active">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9z"/></svg>
+          <span data-i18n="DNS Provider">DNS Provider</span>
+        </a>
+        <a href="#sec-ip" data-tab="ip">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span data-i18n="Public IP Probe">Public IP Probe</span>
+        </a>
+        <a href="#sec-webhook" data-tab="webhook">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
+          <span data-i18n="Webhook">Webhook</span>
+        </a>
+        <a href="#sec-others" data-tab="security">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span data-i18n="Security">Security</span>
+        </a>
+      </aside>
+      <div class="md-content">
+        <div class="md-page-head">
+          <h1 data-i18n="ConfigTitle">DDNS Settings</h1>
+          <p data-i18n="ConfigSubtitle">Manage DNS providers, IP detection and webhooks</p>
+        </div>
+        <div class="md-toolbar" style="display:none">
+          <select class="d-none" name="Index" id="index" aria-hidden="true"></select>
+        </div>
+
+        <form id="formDnsConf">
+          <div class="portlet" id="sec-dns" data-section="dns">
+            <div class="portlet__head portlet__head--row">
+              <h5 data-i18n="DNS Provider" id="dnsProvider">DNS Provider</h5>
+              <span class="dns-current">
+                <span class="dns-current__label" data-i18n="DnsCurrentLabel">Current</span>
+                <strong id="dnsCurrentName">-</strong>
+              </span>
+            </div>
+            <div class="portlet__body">
+              <section class="dns-block">
+                <div class="dns-block__head">
+                  <span class="dns-block__title" data-i18n="ConfListTitle">Added configs</span>
+                  <span class="dns-block__sub" id="confCount">0</span>
+                  <span class="dns-block__actions">
+                    <button data-i18n="Add" class="btn btn-info btn-sm" id="addBtn">Add</button>
+                    <button data-i18n="Rename" class="btn btn-info btn-sm" id="renameBtn">Rename</button>
+                    <button data-i18n="Delete" class="btn btn-danger btn-sm" id="delBtn">Delete</button>
+                  </span>
+                </div>
+                <ul class="conf-list" id="confList"></ul>
+              </section>
+
+              <section class="dns-block">
+                <div class="dns-block__head">
+                  <span class="dns-block__title" data-i18n="DnsCredTitle">Provider & credentials</span>
+                  <span class="dns-block__sub" id="dnsCredHint" data-i18n="DnsCredHint">Field meaning follows the selected provider</span>
+                </div>
+                <div class="dns-fields dns-fields--grid">
+                  <div class="dns-field dns-field--wide">
+                    <label for="DnsName" class="dns-field__label" data-i18n="ProviderLabel">DNS provider</label>
+                    <select class="form-control form" name="DnsName" id="DnsName"></select>
+                  </div>
+                  <div class="dns-field" id="DnsIDField">
+                    <label for="DnsID" id="dnsIdLabel" class="dns-field__label">AccessKey ID</label>
+                    <input class="form-control form" name="DnsID" id="DnsID" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="dns-field" id="DnsSecretField">
+                    <label for="DnsSecret" id="dnsSecretLabel" class="dns-field__label">AccessKey Secret</label>
+                    <input class="form-control form" name="DnsSecret" id="DnsSecret" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <div class="dns-field dns-field--wide" id="DnsExtParamRow" style="display: none;">
+                    <label for="DnsExtParam" id="dnsExtParamLabel" class="dns-field__label">Team ID</label>
+                    <input class="form-control form" name="DnsExtParam" id="DnsExtParam" placeholder="team_xxxxxx (optional)" />
+                    <small class="form-text text-muted">
+                      <span id="dnsExtParamHelp" data-i18n-html="extParamHelp">Optional. If you are using a Vercel Team account, please fill in the Team ID</span>
+                    </small>
+                  </div>
+                </div>
+                <div class="dns-fields dns-fields--grid dns-fields--divider">
+                  <div class="dns-field">
+                    <label for="TTL" class="dns-field__label">TTL</label>
+                    <select class="form-control form" name="TTL" id="TTL">
+                      <option data-i18n="Auto" value="" selected>Auto</option>
+                      <option data-i18n="1s" value="1">1s</option>
+                      <option data-i18n="5s" value="5">5s</option>
+                      <option data-i18n="10s" value="10">10s</option>
+                      <option data-i18n="1m" value="60">1m</option>
+                      <option data-i18n="2m" value="120">2m</option>
+                      <option data-i18n="10m" value="600">10m</option>
+                      <option data-i18n="30m" value="1800">30m</option>
+                      <option data-i18n="1h" value="3600">1h</option>
+                    </select>
+                    <small data-i18n-html="ttlHelp" id="ttlHelp" class="form-text text-muted"></small>
+                  </div>
+                  <div class="dns-field">
+                    <label data-i18n="Http Interface" for="HttpInterface" class="dns-field__label">Http Interface</label>
+                    <select class="form-control form" name="HttpInterface" id="HttpInterface">
+                      <option data-i18n="Default" value="">Default</option>
+                      {{range .AllInterfaces}}
+                      <option value="{{.Name}}">{{.Name}}</option>
+                      {{end}}
+                    </select>
+                    <small data-i18n-html="HttpInterfaceHelp" id="HttpInterfaceHelp" class="form-text text-muted"></small>
+                  </div>
+                </div>
+                <div id="dnsHelp" class="dns-help"></div>
+              </section>
+                <section class="dns-block">
+                  <div class="dns-block__head">
+                    <span class="dns-block__title" data-i18n="DnsDomainsTitle">Domains to update</span>
+                    <span class="dns-block__sub" data-i18n="DnsDomainsHint">Only domains listed here are updated when IP changes</span>
+                  </div>
+                  <div class="dns-fields dns-fields--grid">
+                    <div class="dns-field">
+                      <label for="Ipv4Domains" class="dns-field__label" data-i18n="DomainsV4Label">IPv4 domains</label>
+                      <div class="domains-field">
+                        <textarea class="form-control form" id="Ipv4Domains" name="Ipv4Domains" rows="3"
+                          aria-describedby="ipv4DomainsHelp"></textarea>
+                        <button type="button" class="domains-expand" id="Ipv4DomainsExpand" aria-expanded="false"
+                          aria-controls="Ipv4Domains" data-toggle="tooltip" data-trigger="hover" data-placement="bottom"
+                          data-i18n-attr="title:Expand,aria-label:Expand">
+                          <svg class="domains-expand__open" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M10 2h4v4M14 2L9 7M6 14H2v-4M2 14l5-5" />
+                          </svg>
+                          <svg class="domains-expand__close" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M14 6h-4V2M10 6l5-5M2 10h4v4M6 10L1 15" />
+                          </svg>
+                        </button>
+                      </div>
+                      <small data-i18n-html="domainsHelp" id="ipv4DomainsHelp" class="form-text text-muted"></small>
+                    </div>
+                    <div class="dns-field">
+                      <label for="Ipv6Domains" class="dns-field__label" data-i18n="DomainsV6Label">IPv6 domains</label>
+                      <div class="domains-field">
+                        <textarea class="form-control form" id="Ipv6Domains" name="Ipv6Domains" rows="3"
+                          aria-describedby="ipv6_domainsHelp"></textarea>
+                        <button type="button" class="domains-expand" id="Ipv6DomainsExpand" aria-expanded="false"
+                          aria-controls="Ipv6Domains" data-toggle="tooltip" data-trigger="hover" data-placement="bottom"
+                          data-i18n-attr="title:Expand,aria-label:Expand">
+                          <svg class="domains-expand__open" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M10 2h4v4M14 2L9 7M6 14H2v-4M2 14l5-5" />
+                          </svg>
+                          <svg class="domains-expand__close" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                            <path d="M14 6h-4V2M10 6l5-5M2 10h4v4M6 10L1 15" />
+                          </svg>
+                        </button>
+                      </div>
+                      <small data-i18n-html="domainsHelp" id="ipv6_domainsHelp" class="form-text text-muted"></small>
+                    </div>
+                  </div>
+                </section>
+            </div>
+          </div>
+
+          <div class="portlet" id="sec-ip" data-section="ip">
+            <h5 class="portlet__head" data-i18n="PublicIpBlock">Public IP (IPv4 / IPv6)</h5>
+            <div class="portlet__body">
+              <div class="ip-tabs" role="tablist" aria-label="IPv4 / IPv6">
+                <button type="button" class="ip-tab active" id="ipTab4" role="tab" aria-selected="true"
+                  aria-controls="ipPanel4" data-ip-tab="ipv4">
+                  <span class="ip-tab__dot" aria-hidden="true"></span>
+                  <span class="ip-tab__label">IPv4</span>
+                  <span class="ip-tab__state" id="ipTab4State">·</span>
+                </button>
+                <button type="button" class="ip-tab" id="ipTab6" role="tab" aria-selected="false"
+                  aria-controls="ipPanel6" data-ip-tab="ipv6">
+                  <span class="ip-tab__dot" aria-hidden="true"></span>
+                  <span class="ip-tab__label">IPv6</span>
+                  <span class="ip-tab__state" id="ipTab6State">·</span>
+                </button>
+              </div>
+
+              <section class="ip-panel" id="ipPanel4" data-ip-panel="ipv4" role="tabpanel"
+                aria-labelledby="ipTab4">
+                <div class="form-group row">
+                  <label class="col-sm-2 col-form-label" data-i18n="Enabled">Enabled</label>
+                  <div class="col-sm-10">
+                    <input type="checkbox" class="enable-state" id="Ipv4Enable" name="Ipv4Enable" checked />
+                    <div class="seg" role="group" aria-label="IPv4">
+                      <button type="button" class="seg__btn" data-enable-for="Ipv4Enable" data-enable-value="1">
+                        <span data-i18n="On">On</span>
+                      </button>
+                      <button type="button" class="seg__btn" data-enable-for="Ipv4Enable" data-enable-value="0">
+                        <span data-i18n="Off">Off</span>
+                      </button>
+                    </div>
+                    <small class="form-text text-muted" data-i18n="EnableHelp">When off, this address family is not updated for this config</small>
+                  </div>
+                </div>
+
+              <div class="form-group row">
+                <label data-i18n="Get IP method" class="col-sm-2 col-form-label">
+                  Get IP method
+                </label>
+                <div class="col-sm-10">
+                  <div class="method-list" id="Ipv4MethodList">
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv4GetType" id="urlRadioIpv4" value="url"
+                        checked />
+                      <label class="method__body" for="urlRadioIpv4">
+                        <span class="method__name" data-i18n="By api">By api</span>
+                        <span class="method__hint" data-i18n="ByApiHint">By api</span>
+                      </label>
+                    </div>
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv4GetType" id="netInterfaceRadioIpv4"
+                        value="netInterface" />
+                      <label class="method__body" for="netInterfaceRadioIpv4">
+                        <span class="method__name" data-i18n="By network card">By network card</span>
+                        <span class="method__hint" data-i18n="ByNicHint">By network card</span>
+                      </label>
+                    </div>
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv4GetType" id="cmdRadioIpv4" value="cmd" />
+                      <label class="method__body" for="cmdRadioIpv4">
+                        <span class="method__name" data-i18n="By command">By command</span>
+                        <span class="method__hint" data-i18n="ByCmdHint">By command</span>
+                      </label>
+                    </div>
+                  </div>
+
+                                    <div class="probe-box" data-visible="url">
+                    <div class="probe-box__head">
+                      <span class="probe-box__title" data-i18n="AddedProbes">Added probe points</span>
+                      <span class="probe-box__count" id="Ipv4ProbeCount"></span>
+                      <button type="button" class="probe-all" data-probe-all="ipv4" data-i18n="ProbeAll">Probe
+                        all</button>
+                    </div>
+                    <input type="hidden" name="Ipv4Url" id="Ipv4Url" />
+                    <ul class="probe-list" id="Ipv4ProbeList" aria-live="polite"></ul>
+                    <small data-i18n-html="Ipv4UrlHelp" id="Ipv4UrlHelp" class="form-text text-muted probe-help"></small>
+
+                    <div class="probe-box__head probe-box__head--sub">
+                      <span class="probe-box__title" data-i18n="CatalogProbes">Available probe points</span>
+                      <small class="probe-box__hint" data-i18n="CatalogHint">Probe to test, Add to use</small>
+                    </div>
+                    <ul class="probe-list probe-list--catalog" id="Ipv4ProbeCatalog" aria-live="polite"></ul>
+                    <div class="probe-custom">
+                      <input type="text" class="form-control form probe-custom__input" id="Ipv4ProbeCustom"
+                        data-i18n-attr="placeholder:CustomProbePh" placeholder="https://api.ip138.com/ip/?datatype=text&amp;token=your-token" />
+                      <button type="button" class="probe-add probe-custom__btn" data-custom-add="ipv4"><span data-i18n="Add">Add</span></button>
+                    </div>
+                  </div>
+
+                  <select class="form-control" id="Ipv4NetInterface" name="Ipv4NetInterface"
+                    aria-describedby="Ipv4NetInterfaceHelp" data-visible="netInterface">
+                    {{range .Ipv4}}
+                    <option value="{{.Name}}">{{.Name}}{{.Address}}</option>
+                    {{end}}
+                  </select>
+                  <small {{if len .Ipv4}} data-i18n-html="Ipv4NetInterfaceHelp" {{else}}
+                    data-i18n-html="NetInterfaceEmptyHelp" {{end}} id="Ipv4NetInterfaceHelp"
+                    class="form-text text-muted" data-visible="netInterface"></small>
+
+                  <input type="text" class="form-control form" id="Ipv4Cmd" name="Ipv4Cmd"
+                    aria-describedby="Ipv4CmdHelp" data-visible="cmd" />
+                  <small data-i18n-html="Ipv4CmdHelp" id="Ipv4CmdHelp" class="form-text text-muted"
+                    data-visible="cmd"></small>
+                </div>
+              </div>
+
+              </section>
+
+              <section class="ip-panel" id="ipPanel6" data-ip-panel="ipv6" role="tabpanel"
+                aria-labelledby="ipTab6" hidden>
+                <div class="form-group row">
+                  <label class="col-sm-2 col-form-label" data-i18n="Enabled">Enabled</label>
+                  <div class="col-sm-10">
+                    <input type="checkbox" class="enable-state" id="Ipv6Enable" name="Ipv6Enable" checked />
+                    <div class="seg" role="group" aria-label="IPv6">
+                      <button type="button" class="seg__btn" data-enable-for="Ipv6Enable" data-enable-value="1">
+                        <span data-i18n="On">On</span>
+                      </button>
+                      <button type="button" class="seg__btn" data-enable-for="Ipv6Enable" data-enable-value="0">
+                        <span data-i18n="Off">Off</span>
+                      </button>
+                    </div>
+                    <small class="form-text text-muted" data-i18n="EnableHelp">EnableHelp</small>
+                  </div>
+                </div>
+
+              <div class="form-group row">
+                <label data-i18n="Get IP method" class="col-sm-2 col-form-label">
+                  Get IP method
+                </label>
+                <div class="col-sm-10">
+                  <div class="method-list" id="Ipv6MethodList">
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv6GetType" id="urlRadioIpv6" value="url"
+                        checked />
+                      <label class="method__body" for="urlRadioIpv6">
+                        <span class="method__name" data-i18n="By api">By api</span>
+                        <span class="method__hint" data-i18n="ByApiHint">By api</span>
+                      </label>
+                    </div>
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv6GetType" id="netInterfaceRadioIpv6"
+                        value="netInterface" />
+                      <label class="method__body" for="netInterfaceRadioIpv6">
+                        <span class="method__name" data-i18n="By network card">By network card</span>
+                        <span class="method__hint" data-i18n="ByNicHint">By network card</span>
+                      </label>
+                    </div>
+                    <div class="method">
+                      <input class="form-check-input" type="radio" name="Ipv6GetType" id="cmdRadioIpv6" value="cmd" />
+                      <label class="method__body" for="cmdRadioIpv6">
+                        <span class="method__name" data-i18n="By command">By command</span>
+                        <span class="method__hint" data-i18n="ByCmdHint">By command</span>
+                      </label>
+                    </div>
+                  </div>
+
+                                    <div class="probe-box" data-visible="url">
+                    <div class="probe-box__head">
+                      <span class="probe-box__title" data-i18n="AddedProbes">Added probe points</span>
+                      <span class="probe-box__count" id="Ipv6ProbeCount"></span>
+                      <button type="button" class="probe-all" data-probe-all="ipv6" data-i18n="ProbeAll">Probe
+                        all</button>
+                    </div>
+                    <input type="hidden" name="Ipv6Url" id="Ipv6Url" />
+                    <ul class="probe-list" id="Ipv6ProbeList" aria-live="polite"></ul>
+                    <small data-i18n-html="Ipv6UrlHelp" id="Ipv6UrlHelp" class="form-text text-muted probe-help"></small>
+
+                    <div class="probe-box__head probe-box__head--sub">
+                      <span class="probe-box__title" data-i18n="CatalogProbes">Available probe points</span>
+                      <small class="probe-box__hint" data-i18n="CatalogHint">Probe to test, Add to use</small>
+                    </div>
+                    <ul class="probe-list probe-list--catalog" id="Ipv6ProbeCatalog" aria-live="polite"></ul>
+                    <div class="probe-custom">
+                      <input type="text" class="form-control form probe-custom__input" id="Ipv6ProbeCustom"
+                        data-i18n-attr="placeholder:CustomProbePh" placeholder="https://api.ip138.com/ip/?datatype=text&amp;token=your-token" />
+                      <button type="button" class="probe-add probe-custom__btn" data-custom-add="ipv6"><span data-i18n="Add">Add</span></button>
+                    </div>
+                  </div>
+
+                  <select class="form-control" id="Ipv6NetInterface" name="Ipv6NetInterface"
+                    aria-describedby="Ipv6NetInterfaceHelp" data-visible="netInterface">
+                    {{range .Ipv6}}
+                    <option value="{{.Name}}">{{.Name}}{{.Address}}</option>
+                    {{end}}
+                  </select>
+                  <small {{if len .Ipv6}} data-i18n-html="Ipv6NetInterfaceHelp" {{else}}
+                    data-i18n-html="NetInterfaceEmptyHelp" {{end}} id="Ipv6NetInterfaceHelp"
+                    class="form-text text-muted" data-visible="netInterface"></small>
+
+                  <input type="text" class="form-control form" id="Ipv6Cmd" name="Ipv6Cmd"
+                    aria-describedby="Ipv6CmdHelp" data-visible="cmd" />
+                  <small data-i18n-html="Ipv6CmdHelp" id="Ipv6CmdHelp" class="form-text text-muted"
+                    data-visible="cmd"></small>
+                </div>
+              </div>
+
+              <div class="form-group row" id="Ipv6RegDiv" data-visible="netInterface" style="display: none">
+                <label data-i18n="Regular exp." for="Ipv6Reg" class="col-sm-2 col-form-label">Regular exp.</label>
+                <div class="col-sm-10">
+                  <input class="form-control form" name="Ipv6Reg" id="Ipv6Reg" aria-describedby="Ipv6RegHelp" />
+                  <small data-i18n-html="regHelp" id="Ipv6RegHelp" class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              </section>
+            </div>
+          </div>
+        </form>
+
+        <form id="formGlobal">
+          <div class="portlet" id="sec-others" data-section="security">
+            <h5 data-i18n="Security" class="portlet__head">Security</h5>
+            <div class="portlet__body">
+              <div class="form-group row">
+                <label data-i18n="Deny from WAN" for="NotAllowWanAccess" class="col-sm-2 col-form-label">Deny from
+                  WAN</label>
+                <div class="col-sm-10">
+                  <input type="checkbox" class="form-check-inline" style="margin-top: 5px" id="NotAllowWanAccess"
+                    name="NotAllowWanAccess" {{if .NotAllowWanAccess}}checked{{end}} />
+                  <small data-i18n-html="NotAllowWanAccessHelp" id="NotAllowWanAccessHelp"
+                    class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              <div class="form-group row">
+                <label data-i18n="Username" for="Username" class="col-sm-2 col-form-label">Username</label>
+                <div class="col-sm-10">
+                  <input class="form-control form" name="Username" id="Username" value="{{.Username}}"
+                    autocomplete="username" aria-describedby="UsernameHelp" />
+                  <small data-i18n-html="accountHelp" id="UsernameHelp" class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              <div class="pwd-block" id="pwdBlock">
+                <div class="pwd-block__head">
+                  <span data-i18n="ChangePasswordTitle">Change password</span>
+                  <small class="form-text text-muted" data-i18n="ChangePasswordHint">Verify the current password first; this is independent from saving config</small>
+                </div>
+
+                <div class="form-group row">
+                  <label data-i18n="CurrentPassword" for="OldPassword" class="col-sm-2 col-form-label">Current password</label>
+                  <div class="col-sm-10">
+                    <input class="form-control form" type="password" id="OldPassword" name="OldPassword"
+                      autocomplete="current-password" />
+                  </div>
+                </div>
+
+                <div class="form-group row">
+                  <label data-i18n="NewPassword" for="NewPassword" class="col-sm-2 col-form-label">New password</label>
+                  <div class="col-sm-10">
+                    <input class="form-control form" type="password" id="NewPassword" name="NewPassword"
+                      autocomplete="new-password" aria-describedby="passwordHelp" />
+                    <small data-i18n-html="passwordHelp" id="passwordHelp" class="form-text text-muted"></small>
+                  </div>
+                </div>
+
+                <div class="form-group row">
+                  <label data-i18n="ConfirmNewPassword" for="ConfirmPassword" class="col-sm-2 col-form-label">Confirm new password</label>
+                  <div class="col-sm-10">
+                    <input class="form-control form" type="password" id="ConfirmPassword" name="ConfirmPassword"
+                      autocomplete="new-password" />
+                  </div>
+                </div>
+
+                <div class="form-group row">
+                  <div class="col-sm-10 offset-sm-2">
+                    <button class="btn btn-primary" type="button" id="changePwdBtn" data-i18n="ChangePasswordBtn">Change password</button>
+                    <span class="pwd-msg" id="changePwdMsg" role="status"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="portlet" id="sec-webhook" data-section="webhook">
+            <h5 class="portlet__head">Webhook</h5>
+            <div class="portlet__body">
+              <div class="form-group row">
+                <label for="WebhookURL" class="col-sm-2 col-form-label">URL</label>
+                <div class="col-sm-10">
+                  <input class="form-control form" name="WebhookURL" id="WebhookURL" value="{{.WebhookURL}}"
+                    aria-describedby="WebhookURLHelp" />
+                  <small data-i18n-html="WebhookURLHelp" id="WebhookURLHelp" class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              <div class="form-group row">
+                <label for="WebhookRequestBody" class="col-sm-2 col-form-label">RequestBody</label>
+                <div class="col-sm-10">
+                  <textarea class="form-control form" id="WebhookRequestBody" name="WebhookRequestBody" rows="3"
+                    aria-describedby="WebhookRequestBodyHelp">{{.WebhookRequestBody}}</textarea>
+                  <small data-i18n-html="WebhookRequestBodyHelp" id="WebhookRequestBodyHelp"
+                    class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              <div class="form-group row">
+                <label for="WebhookHeaders" class="col-sm-2 col-form-label">Headers</label>
+                <div class="col-sm-10">
+                  <textarea class="form-control form" id="WebhookHeaders" name="WebhookHeaders" rows="1"
+                    aria-describedby="WebhookHeadersHelp">{{.WebhookHeaders}}</textarea>
+                  <small data-i18n-html="WebhookHeadersHelp" id="WebhookHeadersHelp"
+                    class="form-text text-muted"></small>
+                </div>
+              </div>
+
+              <div class="form-group row">
+                <label class="col-sm-2 col-form-label"></label>
+                <div class="col-sm-10">
+                  <button data-i18n="Try it" class="webhook-button btn btn-primary btn-sm" id="webhookTestBtn"
+                    data-toggle="tooltip" data-i18n-attr="title:webhookTestTooltip">
+                    Try it
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <button data-i18n="Save" class="btn btn-primary submit_btn" style="margin-bottom: 16px" data-placement="top">
+          Save
+        </button>
+      </div>
+    </div>
+    <div class="logs-panel" style="visibility: hidden" id="logs-panel">
+      <textarea class="logs form-control" id="logs" readonly></textarea>
+      <div style="display: flex; justify-content: space-between; width: 100%">
+        <button data-i18n="Clear" type="button" class="btn btn-danger btn-sm" id="clearLogBtn">
+          Clear
+        </button>
+        <button data-i18n="OK" type="button" class="btn btn-primary btn-sm" id="closeLogBtn">
+          OK
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Side menu: switch the right pane per section (tab mode, not one long page)
+    (function () {
+      const TABS = {
+        dns: ["sec-dns"],
+        ip: ["sec-ip"],
+        webhook: ["sec-webhook"],
+        security: ["sec-others"],
+      };
+      const links = Array.from(document.querySelectorAll(".md-side a[data-tab]"));
+      function showTab(name) {
+        if (!TABS[name]) name = "dns";
+        const ids = TABS[name];
+        document.querySelectorAll(".portlet[data-section]").forEach(($p) => {
+          $p.style.display = ids.includes($p.id) ? "" : "none";
+        });
+        links.forEach(($a) => $a.classList.toggle("active", $a.dataset.tab === name));
+        localStorage.setItem("md_tab", name);
+      }
+      links.forEach(($a) =>
+        $a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showTab($a.dataset.tab);
+        })
+      );
+      showTab(localStorage.getItem("md_tab") || "dns");
+    })();
+  </script>
+
+</body>
+
+<script>
+  window.__MYDDNS_LANG__ = "{{.Lang}}";
+</script>
+
+<!-- Global variables -->
+<script>
+  let configIndex = -1;
+  let dnsConf = [];
+  const globalConf = {
+    NotAllowWanAccess: document.getElementById("NotAllowWanAccess").checked,
+    Username: document.getElementById("Username").value,
+    Password: "",
+    Lang: "{{.Lang}}",
+    WebhookURL: document.getElementById("WebhookURL").value,
+    WebhookRequestBody: document.getElementById("WebhookRequestBody").value,
+    WebhookHeaders: document.getElementById("WebhookHeaders").value,
+  };
+  const defaultDnsConf = {
+    Name: "",
+    DnsID: "",
+    DnsName: "alidns",
+    DnsSecret: "",
+    DnsExtParam: "",
+    HttpInterface: "",
+    Ipv4Cmd: "",
+    Ipv4Domains: "",
+    Ipv4Enable: true,
+    Ipv4GetType: "url",
+    Ipv4NetInterface: "",
+    Ipv4Url: i18n({
+      "en": "https://ddns.oray.com/checkip, http://ip.3322.net, https://v4.yinghualuo.cn/bejson, https://myip.ipip.net",
+      "zh-cn": "https://ddns.oray.com/checkip, http://ip.3322.net, https://v4.yinghualuo.cn/bejson, https://myip.ipip.net",
+    }),
+    Ipv6Cmd: "",
+    Ipv6Domains: "",
+    Ipv6Enable: true,
+    Ipv6GetType: "netInterface",
+    Ipv6NetInterface: "",
+    Ipv6Reg: "",
+    Ipv6Url: i18n({
+      "en": "https://v6.yinghualuo.cn/bejson, https://v6.ident.me",
+      "zh-cn": "https://v6.yinghualuo.cn/bejson, https://v6.ident.me",
+    }),
+    TTL: "",
+    DnsCreds: {},
+  };
+</script>
+
+<!-- Form bindings -->
+<script>
+  // Local HTML escape (escHtml in the probe script is out of scope here)
+  function escLocal(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  // Build the provider dropdown options
+  const $dnsNameSelect = document.getElementById("DnsName");
+  if ($dnsNameSelect) {
+    Object.keys(DNS_PROVIDERS).forEach((key) => {
+      $dnsNameSelect.appendChild(html2Element(`<option value="${key}">${escLocal(i18n(DNS_PROVIDERS[key].name))}</option>`));
+    });
+  }
+
+  // Provider last applied to the form; write credentials back to the old one when switching
+  var lastAppliedProvider = "";
+
+  // Credentials currently held by the form, owned by the active provider
+  function currentCreds() {
+    return {
+      id: (document.getElementById("DnsID") || {}).value || "",
+      secret: (document.getElementById("DnsSecret") || {}).value || "",
+      extparam: (document.getElementById("DnsExtParam") || {}).value || "",
+    };
+  }
+
+  // Store the form credentials under the active provider
+  function stashCreds(idx, provider) {
+    if (idx < 0 || !provider || !dnsConf[idx]) return;
+    if (!dnsConf[idx].DnsCreds) dnsConf[idx].DnsCreds = {};
+    dnsConf[idx].DnsCreds[provider] = currentCreds();
+  }
+
+  // Load a provider's credentials; clear the fields when it has none, never mix secrets
+  function loadCreds(idx, provider) {
+    if (idx < 0 || !dnsConf[idx]) return;
+    const map = dnsConf[idx].DnsCreds || {};
+    const item = map[provider] || { id: "", secret: "", extparam: "" };
+    const $id = document.getElementById("DnsID");
+    const $secret = document.getElementById("DnsSecret");
+    const $ext = document.getElementById("DnsExtParam");
+    if ($id) $id.value = item.id || "";
+    if ($secret) $secret.value = item.secret || "";
+    if ($ext) $ext.value = item.extparam || "";
+    dnsConf[idx].DnsID = item.id || "";
+    dnsConf[idx].DnsSecret = item.secret || "";
+    dnsConf[idx].DnsExtParam = item.extparam || "";
+  }
+
+  // Refresh field labels, help text and extra params for the provider
+  function applyProvider(key) {
+    const dnsInfo = DNS_PROVIDERS[key];
+    const $currentName = document.getElementById("dnsCurrentName");
+    if (!dnsInfo) {
+      if ($currentName) $currentName.textContent = key || i18n("NotSet");
+      return;
+    }
+    const $dnsID = document.getElementById("DnsID");
+    const $dnsIDField = document.getElementById("DnsIDField");
+    const $dnsExtParamRow = document.getElementById("DnsExtParamRow");
+    const $dnsExtParamLabel = document.getElementById("dnsExtParamLabel");
+    const $dnsExtParamHelp = document.getElementById("dnsExtParamHelp");
+    // Hide the whole ID row when idLabel is empty
+    if (dnsInfo.idLabel) {
+      $dnsID.style.display = "";
+      if ($dnsIDField) $dnsIDField.style.display = "";
+    } else {
+      $dnsID.style.display = "none";
+      if ($dnsIDField) $dnsIDField.style.display = "none";
+    }
+    // Show extra params depending on the provider
+    if (dnsInfo.extParamLabel) {
+      $dnsExtParamRow.style.display = "";
+      $dnsExtParamLabel.innerHTML = dnsInfo.extParamLabel;
+      $dnsExtParamHelp.innerHTML = i18n(dnsInfo.extParamHelpHtml);
+    } else {
+      $dnsExtParamRow.style.display = "none";
+    }
+    document.getElementById("dnsIdLabel").innerHTML = dnsInfo.idLabel;
+    document.getElementById("dnsSecretLabel").innerHTML = dnsInfo.secretLabel;
+    document.getElementById("dnsHelp").innerHTML = i18n(dnsInfo.helpHtml);
+    if ($currentName) $currentName.textContent = i18n(dnsInfo.name);
+    if (configIndex >= 0 && dnsConf[configIndex]) {
+      dnsConf[configIndex].DnsName = key;
+      const $opt = document.getElementById(`index_${configIndex}`);
+      if ($opt) $opt.textContent = getConfName(configIndex);
+    }
+    lastAppliedProvider = key;
+  }
+
+  if ($dnsNameSelect) {
+    $dnsNameSelect.addEventListener("change", (e) => {
+      const idx = configIndex;
+      // Saved configs may not switch provider here: any change is rolled back
+      if (idx >= 0 && dnsConf[idx] && !isDraftConf(idx)) {
+        e.target.value = dnsConf[idx].DnsName || "";
+        return;
+      }
+      if (idx >= 0 && dnsConf[idx]) {
+        // Store the current fields back to the previous provider (the select already fired input)
+        stashCreds(idx, lastAppliedProvider || dnsConf[idx].DnsName);
+        applyProvider(e.target.value);
+        loadCreds(idx, e.target.value);
+      } else {
+        applyProvider(e.target.value);
+      }
+      renderConfList();
+    });
+  }
+
+  // List of saved configs
+  var renamingIndex = -1;
+  // Index of the newly added unsaved config; only it may change provider
+  var newConfIdx = -1;
+  // Saved configs lock their provider to protect live DNS records
+  function isDraftConf(idx) {
+    return idx >= 0 && idx === newConfIdx;
+  }
+  function providerLabel(key) {
+    const info = DNS_PROVIDERS[key];
+    return info ? i18n(info.name) : (key || i18n("NotSet"));
+  }
+  function renderConfList() {
+    const $list = document.getElementById("confList");
+    if (!$list) return;
+    const $count = document.getElementById("confCount");
+    const total = dnsConf.filter((c) => c).length;
+    if ($count) {
+      $count.textContent = i18nFmt("CountConfigs", total);
+    }
+    $list.innerHTML = dnsConf.map((c, i) => {
+      if (!c) {
+        return '<li class="conf-row is-deleted">' +
+          '<span class="conf-row__idx">' + (i + 1) + '</span>' +
+          '<span class="conf-row__name">' + escLocal(i18n("Deleting")) + '</span>' +
+          '<span class="conf-row__times"></span></li>';
+      }
+      const active = i === configIndex ? " is-active" : "";
+      if (i === renamingIndex) {
+        return '<li class="conf-row is-active is-editing" data-idx="' + i + '">' +
+          '<span class="conf-row__idx">' + (i + 1) + '</span>' +
+          '<span class="conf-row__edit">' +
+          '<input class="conf-row__input" id="confRenameInput" value="' + escLocal(c.Name || "") +
+          '" placeholder="' + escLocal(getConfName(i)) + '" />' +
+          '<button type="button" class="conf-edit-btn conf-edit-btn--ok" data-conf-act="ok">' +
+          i18n("OK") + '</button>' +
+          '<button type="button" class="conf-edit-btn" data-conf-act="cancel">' +
+          i18n("Cancel") + '</button>' +
+          '</span></li>';
+      }
+      const created = escLocal(c.CreatedAt || i18n("TimeUnknown"));
+      const updated = escLocal(c.UpdatedAt || i18n("TimeUnknown"));
+      return '<li class="conf-row' + active + '" data-idx="' + i + '">' +
+        '<span class="conf-row__idx">' + (i + 1) + '</span>' +
+        '<span class="conf-row__name"><b>' + escLocal(getConfName(i)) + '</b><em>' +
+        escLocal(providerLabel(c.DnsName)) + '</em>' +
+        (i === newConfIdx ? '<em class="conf-row__draft">' + i18n("ConfDraft") + '</em>' : '') +
+        '</span>' +
+        '<span class="conf-row__times">' +
+        '<span>' + i18n("ConfCreated") + ' ' + created + '</span>' +
+        '<span>' + i18n("ConfUpdated") + ' ' + updated + '</span>' +
+        '</span></li>';
+    }).join("");
+
+    const $input = document.getElementById("confRenameInput");
+    if ($input) {
+      $input.focus();
+      $input.select();
+      $input.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          commitRename(renamingIndex, $input.value);
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          renamingIndex = -1;
+          renderConfList();
+        }
+      });
+    }
+  }
+
+  // Commit the inline rename (an empty value falls back to the default name)
+  function commitRename(idx, value) {
+    if (idx < 0 || !dnsConf[idx]) {
+      renamingIndex = -1;
+      renderConfList();
+      return;
+    }
+    dnsConf[idx].Name = String(value || "").trim();
+    const $opt = document.getElementById(`index_${idx}`);
+    if ($opt) $opt.textContent = getConfName(idx);
+    renamingIndex = -1;
+    renderConfList();
+  }
+
+  (function () {
+    const $list = document.getElementById("confList");
+    if (!$list) return;
+    $list.addEventListener("click", (e) => {
+      const $act = e.target.closest("[data-conf-act]");
+      if ($act) {
+        e.preventDefault();
+        const $actRow = $act.closest(".conf-row");
+        const actIdx = parseInt($actRow ? $actRow.dataset.idx : "-1");
+        if ($act.dataset.confAct === "ok") {
+          const $input = document.getElementById("confRenameInput");
+          commitRename(actIdx, $input ? $input.value : "");
+        } else {
+          renamingIndex = -1;
+          renderConfList();
+        }
+        return;
+      }
+      if (e.target.closest("input, button")) return;
+      const $row = e.target.closest(".conf-row");
+      if (!$row || $row.classList.contains("is-deleted")) return;
+      const idx = parseInt($row.dataset.idx);
+      if (isNaN(idx)) return;
+      configIndex = idx;
+      document.getElementById("index").value = idx;
+      showConf(idx);
+    });
+  })();
+
+  // Sync dnsConf when a formDnsConf input changes
+  document.querySelectorAll("#formDnsConf [name]").forEach($e => {
+    const name = $e.getAttribute("name");
+    // Detect the input type
+    switch ($e.getAttribute("type")) {
+      case "checkbox":
+        $e.addEventListener('change', e => {
+          dnsConf[configIndex][name] = e.target.checked;
+        });
+        break;
+      // Other input types and non-inputs (textarea, select) also emit the input event
+      default:
+        $e.addEventListener('input', e => {
+          dnsConf[configIndex][name] = e.target.value;
+        });
+        break;
+    }
+  });
+
+  // Sync globalConf when a formGlobal input changes
+  document.querySelectorAll("#formGlobal [name]").forEach($e => {
+    const name = $e.getAttribute("name");
+    // Detect the input type
+    switch ($e.getAttribute("type")) {
+      case "checkbox":
+        $e.addEventListener('change', e => {
+          globalConf[name] = e.target.checked;
+        });
+        break;
+      // Other input types and non-inputs (textarea, select) also emit the input event
+      default:
+        $e.addEventListener('input', e => {
+          globalConf[name] = e.target.value;
+        });
+        break;
+    }
+  });
+
+  // UI changes when the IP acquisition mode switches
+  document.querySelectorAll('[name=Ipv4GetType], [name=Ipv6GetType]').forEach($input => {
+    $input.addEventListener('click', e => {
+      const $target = e.target;
+      const $group = $target.closest('.form-group');
+      // Only touch the current IPv4 / IPv6 panel so they never interfere
+      const $card = $target.closest('.ip-panel') || $target.closest('.portlet__body');
+      $card.querySelectorAll('[data-visible]').forEach($el => {
+        $el.style.display = "none";
+      });
+      $card.querySelectorAll(`[data-visible=${$target.value}]`).forEach($el => {
+        $el.style.display = "";
+      });
+      // Update the label's for attribute
+      const $curInput = $group.querySelector(`[data-visible=${$target.value}]`);
+      if ($curInput && $curInput.id) {
+        $group.querySelector('[data-i18n="Get IP method"]').setAttribute('for', $curInput.id);
+      }
+    });
+  });
+</script>
+
+<!-- IPv4 / IPv6 tabs, on/off buttons, probe list -->
+<script>
+  (function () {
+    function escHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    /* ---------- IPv4 / IPv6 tabs ---------- */
+    var $tabs = Array.prototype.slice.call(document.querySelectorAll(".ip-tab"));
+    var $panels = Array.prototype.slice.call(document.querySelectorAll(".ip-panel"));
+
+    function showIpTab(name) {
+      if (name !== "ipv6") name = "ipv4";
+      $tabs.forEach(function ($t) {
+        var on = $t.dataset.ipTab === name;
+        $t.classList.toggle("active", on);
+        $t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $panels.forEach(function ($p) { $p.hidden = $p.dataset.ipPanel !== name; });
+      try { localStorage.setItem("ip_tab", name); } catch (e) { /* ignore */ }
+    }
+
+    $tabs.forEach(function ($t) {
+      $t.addEventListener("click", function () { showIpTab($t.dataset.ipTab); });
+    });
+    var savedTab = "";
+    try { savedTab = localStorage.getItem("ip_tab") || ""; } catch (e) { /* ignore */ }
+    showIpTab(savedTab);
+
+    /* ---------- On / Off button group ---------- */
+    var ENABLE_TABS = [["Ipv4Enable", "ipTab4"], ["Ipv6Enable", "ipTab6"]];
+
+    function syncEnableGroups() {
+      document.querySelectorAll(".seg__btn").forEach(function ($btn) {
+        var $input = document.getElementById($btn.dataset.enableFor);
+        if (!$input) return;
+        var want = $btn.dataset.enableValue === "1";
+        $btn.classList.toggle("is-active", $input.checked === want);
+      });
+      ENABLE_TABS.forEach(function (pair) {
+        var $input = document.getElementById(pair[0]);
+        var $tab = document.getElementById(pair[1]);
+        if (!$input || !$tab) return;
+        var $state = $tab.querySelector(".ip-tab__state");
+        var on = $input.checked;
+        $tab.classList.toggle("is-off", !on);
+        if ($state) {
+          $state.textContent = i18n(on ? "IpOn" : "IpOff");
+          $state.className = "ip-tab__state " + (on ? "on" : "off");
+        }
+      });
+    }
+
+    document.querySelectorAll(".seg__btn").forEach(function ($btn) {
+      $btn.addEventListener("click", function () {
+        var $input = document.getElementById($btn.dataset.enableFor);
+        if (!$input) return;
+        var on = $btn.dataset.enableValue === "1";
+        if ($input.checked !== on) {
+          $input.checked = on;
+          $input.dispatchEvent(new Event("change"));
+        }
+        syncEnableGroups();
+      });
+    });
+
+    /* ---------- Probe list ---------- */
+    var probeState = {};
+
+    /* Optional probes: built-in public IP endpoints, added with one click */
+    var PROBE_CATALOG = {
+      ipv4: [
+        "https://ddns.oray.com/checkip",
+        "https://myip.ipip.net",
+        "http://ip.3322.net",
+        "https://checkip.amazonaws.com",
+        "https://ifconfig.me/ip",
+        "https://ipinfo.io/ip",
+        "https://ipv4.icanhazip.com",
+        "https://v4.ident.me",
+        "https://ipv4.ip.sb/ip",
+      ],
+      ipv6: [
+        "https://v6.yinghualuo.cn/bejson",
+        "https://v6.ident.me",
+        "https://ipv6.icanhazip.com",
+        "https://ifconfig.co/ip",
+        "https://ipv6.ip.sb/ip",
+      ],
+    };
+
+    function famOf(family) { return family === "ipv6" ? "Ipv6" : "Ipv4"; }
+    function listOf(family) { return document.getElementById(famOf(family) + "ProbeList"); }
+    function catalogOf(family) { return document.getElementById(famOf(family) + "ProbeCatalog"); }
+    function urlInputOf(family) { return document.getElementById(famOf(family) + "Url"); }
+
+    /* Added probes: the hidden Ipv4Url / Ipv6Url inputs stay the source of truth */
+    function addedPoints(family) {
+      var $input = urlInputOf(family);
+      if (!$input) return [];
+      var seen = {};
+      return String($input.value || "")
+        .split(/[,，\r\n]+/)
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) {
+          if (!s || seen[s]) return false;
+          seen[s] = true;
+          return true;
+        })
+        .slice(0, 30);
+    }
+
+    function setAddedPoints(family, urls) {
+      var $input = urlInputOf(family);
+      if (!$input) return;
+      $input.value = urls.join(", ");
+      try {
+        $input.dispatchEvent(new Event("input", { bubbles: true }));
+      } catch (err) { /* sync may be unavailable without a selected config; ignore */ }
+      renderProbeLists(family);
+    }
+
+    function addPoint(family, url) {
+      var urls = addedPoints(family);
+      if (urls.indexOf(url) >= 0) return;
+      urls.push(url);
+      setAddedPoints(family, urls);
+    }
+
+    function removePoint(family, url) {
+      setAddedPoints(family, addedPoints(family).filter(function (u) { return u !== url; }));
+    }
+
+    function probeKey(family, url) { return family + "|" + url; }
+
+    var STATUS_CLASS = { idle: "is-idle", loading: "is-loading", ok: "is-ok", fail: "is-fail" };
+    var STATUS_TEXT = { idle: "Untested", loading: "Probing", ok: "Available", fail: "Unavailable" };
+    var ERROR_TEXT = {
+      timeout: "ErrTimeout", refused: "ErrRefused", dns: "ErrDns",
+      tls: "ErrTls", http: "ErrHttp", noip: "ErrNoIp", other: "ErrOther"
+    };
+
+    function stateOf(family, url) {
+      return probeState[probeKey(family, url)] || { state: "idle" };
+    }
+
+    function metaHtml(family, url) {
+      var r = stateOf(family, url);
+      var state = r.state || "idle";
+      var meta = '<span class="probe-st ' + STATUS_CLASS[state] + '">' + escHtml(i18n(STATUS_TEXT[state])) + "</span>";
+      if (state === "ok") {
+        meta += '<span class="probe-ip">' + escHtml(r.ip || "-") + "</span>";
+        if (r.ms) meta += '<span class="probe-ms">' + escHtml(String(r.ms)) + " ms</span>";
+      } else if (state === "fail") {
+        var reason = i18n(ERROR_TEXT[r.code] || "ErrOther");
+        meta += '<span class="probe-err" title="' + escHtml(r.error || reason) + '">' + escHtml(reason) + "</span>";
+      }
+      return meta;
+    }
+
+    function probeBtnHtml(family, url) {
+      var busy = stateOf(family, url).state === "loading";
+      return '<button type="button" class="probe-btn' + (busy ? " is-busy" : "") + '"' +
+        ' data-probe-family="' + family + '" data-probe-url="' + escHtml(url) + '"' +
+        (busy ? " disabled" : "") + ">" + escHtml(i18n("Probe")) + "</button>";
+    }
+
+    function renderAdded(family) {
+      var $list = listOf(family);
+      if (!$list) return;
+      var urls = addedPoints(family);
+      var $count = document.getElementById(famOf(family) + "ProbeCount");
+      if ($count) {
+        $count.textContent = urls.length
+          ? i18nFmt("CountEndpoints", urls.length)
+          : "";
+      }
+      if (!urls.length) {
+        $list.innerHTML = '<li class="probe-empty">' + escHtml(i18n("ProbeEmpty")) + "</li>";
+        return;
+      }
+      $list.innerHTML = urls.map(function (url, i) {
+        var state = stateOf(family, url).state || "idle";
+        return '<li class="probe-item ' + STATUS_CLASS[state] + '">' +
+          '<span class="probe-idx">' + (i + 1) + "</span>" +
+          '<span class="probe-url" title="' + escHtml(url) + '">' + escHtml(url) + "</span>" +
+          '<span class="probe-meta">' + metaHtml(family, url) + "</span>" +
+          '<span class="probe-actions">' + probeBtnHtml(family, url) +
+          '<button type="button" class="probe-del" data-family="' + family + '" data-url="' + escHtml(url) + '">' +
+          escHtml(i18n("Delete")) + "</button></span>" +
+          "</li>";
+      }).join("");
+    }
+
+    function renderCatalog(family) {
+      var $list = catalogOf(family);
+      if (!$list) return;
+      var added = addedPoints(family);
+      var catalog = PROBE_CATALOG[family] || [];
+      $list.innerHTML = catalog.map(function (url, i) {
+        var state = stateOf(family, url).state || "idle";
+        var isAdded = added.indexOf(url) >= 0;
+        return '<li class="probe-item ' + STATUS_CLASS[state] + '">' +
+          '<span class="probe-idx">' + (i + 1) + "</span>" +
+          '<span class="probe-url" title="' + escHtml(url) + '">' + escHtml(url) + "</span>" +
+          '<span class="probe-meta">' + metaHtml(family, url) + "</span>" +
+          '<span class="probe-actions">' + probeBtnHtml(family, url) +
+          '<button type="button" class="probe-add' + (isAdded ? " is-added" : "") + '"' +
+          ' data-family="' + family + '" data-url="' + escHtml(url) + '"' + (isAdded ? " disabled" : "") + ">" +
+          escHtml(i18n(isAdded ? "Added" : "Add")) + "</button></span>" +
+          "</li>";
+      }).join("");
+    }
+
+    function renderProbeLists(family) {
+      if (!family || family === "ipv4") { renderAdded("ipv4"); renderCatalog("ipv4"); }
+      if (!family || family === "ipv6") { renderAdded("ipv6"); renderCatalog("ipv6"); }
+    }
+
+    async function probeOne(family, url) {
+      var key = probeKey(family, url);
+      probeState[key] = { state: "loading" };
+      renderProbeLists(family);
+      var started = Date.now();
+      var resp = null;
+      try {
+        resp = await request.post("./probeIp", {
+          Url: url,
+          Family: family,
+          Interface: (document.getElementById("HttpInterface") || {}).value || "",
+        });
+      } catch (err) {
+        resp = { ok: false, error: err.toString() };
+      }
+      if (!resp || typeof resp !== "object") {
+        resp = { ok: false, error: i18n("ProbeFailed") };
+      }
+      probeState[key] = {
+        state: resp.ok ? "ok" : "fail",
+        ip: resp.ip || "",
+        ms: resp.latencyMs || (Date.now() - started),
+        code: resp.ok ? "" : (resp.errorCode || "other"),
+        error: resp.ok ? "" : (resp.error || i18n("ProbeFailed")),
+      };
+      renderProbeLists(family);
+    }
+
+    function addCustomPoint(family) {
+      var $input = document.getElementById(famOf(family) + "ProbeCustom");
+      if (!$input) return;
+      var url = String($input.value || "").trim();
+      if (!/^https?:\/\//i.test(url)) {
+        $input.classList.add("is-invalid");
+        $input.focus();
+        return;
+      }
+      $input.classList.remove("is-invalid");
+      addPoint(family, url);
+      $input.value = "";
+    }
+
+    document.querySelectorAll(".probe-custom__btn").forEach(function ($btn) {
+      $btn.addEventListener("click", function () { addCustomPoint($btn.dataset.customAdd); });
+    });
+
+    document.querySelectorAll(".probe-custom__input").forEach(function ($input) {
+      $input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomPoint($input.id.indexOf("Ipv6") === 0 ? "ipv6" : "ipv4");
+        }
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      var $probe = e.target.closest(".probe-btn");
+      if ($probe) {
+        if (!$probe.disabled) probeOne($probe.dataset.probeFamily, $probe.dataset.probeUrl);
+        return;
+      }
+      var $add = e.target.closest(".probe-add");
+      if ($add && !$add.disabled) {
+        addPoint($add.dataset.family, $add.dataset.url);
+        return;
+      }
+      var $del = e.target.closest(".probe-del");
+      if ($del) {
+        removePoint($del.dataset.family, $del.dataset.url);
+        return;
+      }
+    });
+
+    document.querySelectorAll(".probe-all").forEach(function ($btn) {
+      $btn.addEventListener("click", async function () {
+        if ($btn.disabled) return;
+        var family = $btn.dataset.probeAll;
+        var urls = addedPoints(family);
+        if (!urls.length) return;
+        $btn.disabled = true;
+        try {
+          for (var i = 0; i < urls.length; i++) {
+            await probeOne(family, urls[i]);
+          }
+        } finally {
+          $btn.disabled = false;
+        }
+      });
+    });
+
+    /* Needs a refresh after a config switch (called by showConf) */
+    window.syncEnableGroups = syncEnableGroups;
+    window.renderProbeLists = function () {
+      renderProbeLists();
+      syncEnableGroups();
+    };
+
+    window.renderProbeLists();
+  })();
+</script>
+
+<!-- Config items -->
+<script>
+  // Fields that never go into the form
+  const SKIPPED_NAMES = ["Name"];
+
+  // Fill the form with dnsConf values
+  function showConf(idx) {
+    const conf = dnsConf[idx] ?? {};
+    for (const name in conf) {
+      if (SKIPPED_NAMES.includes(name)) {
+        continue;
+      }
+
+      const $e = document.querySelector(`[name=${name}]`);
+      // Skip fields without a matching control, such as timestamps
+      if (!$e) {
+        continue;
+      }
+      // Detect the input type
+      switch ($e.getAttribute("type")) {
+        case "checkbox":
+          $e.checked = conf[name];
+          break;
+        case "radio": {
+          // The provider may be offline; skip unknown options instead of breaking the page
+          const $radio = document.querySelector(`[name=${name}][value=${conf[name]}]`);
+          if ($radio) {
+            $radio.click();
+          }
+          break;
+        }
+        default:
+          // Select is special: the option must exist, otherwise fall back to the first one
+          if ($e.tagName === "SELECT" &&
+            $e.querySelector(`option[value="${conf[name]}"]`) === null) {
+            $e.value = $e.querySelector("option")?.value;
+            conf[name] = $e.value || "";
+          }
+          // Other input types and non-inputs (textarea) all assign through value
+          $e.value = conf[name];
+          break;
+      }
+    }
+    // Show or hide the extra param input depending on the provider
+    const $dnsExtParamRow = document.getElementById("DnsExtParamRow");
+    const $dnsExtParamLabel = document.getElementById("dnsExtParamLabel");
+    const $dnsExtParamHelp = document.getElementById("dnsExtParamHelp");
+    const dnsInfo = DNS_PROVIDERS[conf.DnsName];
+    if (dnsInfo && dnsInfo.extParamLabel) {
+      $dnsExtParamRow.style.display = "";
+      $dnsExtParamLabel.innerHTML = dnsInfo.extParamLabel;
+      $dnsExtParamHelp.innerHTML = i18n(dnsInfo.extParamHelpHtml);
+    } else {
+      $dnsExtParamRow.style.display = "none";
+    }
+    const $providerSelect = document.getElementById("DnsName");
+    if ($providerSelect && $providerSelect.value) {
+      // Use the config's own provider on switch, never the previous config's values
+      $providerSelect.value = conf.DnsName || $providerSelect.value;
+      lastAppliedProvider = "";
+      applyProvider($providerSelect.value);
+    }
+    // Saved configs lock their provider: display only, not editable here
+    if ($providerSelect) {
+      const draft = isDraftConf(idx);
+      $providerSelect.disabled = !draft;
+      $providerSelect.setAttribute("aria-readonly", draft ? "false" : "true");
+      $providerSelect.title = draft
+        ? ""
+        : i18n("DnsPickHintLocked");
+      const $hint = document.getElementById("dnsCredHint");
+      if ($hint) {
+        $hint.textContent = i18n(draft ? "DnsPickHintDraft" : "DnsPickHintLocked");
+      }
+    }
+    syncDomainFields();
+    if (window.renderProbeLists) window.renderProbeLists();
+    renderConfList();
+  }
+
+  // Reload configs from the JSON payload
+  function reloadConf(jsonConf) {
+    try {
+      dnsConf = JSON.parse(jsonConf);
+      if (dnsConf.length === 0) {
+        console.warn("dnsConf is empty, add defaultDnsConf");
+        dnsConf.push({ ...defaultDnsConf });
+      }
+    } catch (e) {
+      alert("error: " + e.toString());
+      return;
+    }
+
+    renamingIndex = -1;
+    newConfIdx = -1;
+    // Reload all configs in dnsConf into index
+    const $index = document.getElementById("index");
+    $index.innerHTML = "";
+    for (let i = 0; i < dnsConf.length; i++) {
+      appendConfigToIndex(i);
+    }
+    // A negative index counts from the end
+    if (configIndex < 0) {
+      configIndex += dnsConf.length;
+    } else {
+      configIndex = Math.min(configIndex, dnsConf.length - 1);
+    }
+    $index.value = configIndex;
+    showConf(configIndex);
+  }
+
+  // Append the new config to the dropdown
+  function appendConfigToIndex(idx) {
+    const $index = document.getElementById('index');
+
+    const $option = html2Element(`
+        <option id="index_${idx}" value="${idx}">
+          ${getConfName(idx)}
+        </option>`);
+    $index.append($option);
+  }
+
+  // Return the config name or build a default one
+  function getConfName(idx, _default = dnsConf[idx].DnsName) {
+    return dnsConf[idx].Name || `${idx + 1} - ${_default}`;
+  }
+
+  const $langSelect = document.getElementById("langSelect");
+  $langSelect.value = getCurrentLang().startsWith("zh") ? "zh" : "en";
+  $langSelect.addEventListener('change', async () => {
+    const previousLang = getCurrentLang().startsWith("zh") ? "zh" : "en";
+    const nextLang = $langSelect.value;
+    localStorage.setItem('lang', nextLang);
+    $langSelect.disabled = true;
+    try {
+      const resp = await request.post("./setLang", { Lang: nextLang });
+      if (resp.result !== "ok") {
+        $langSelect.value = previousLang;
+        showMessage({
+          content: resp.result,
+          type: "error",
+          duration: 5000,
+        });
+        return;
+      }
+      globalConf.Lang = resp.lang;
+      localStorage.setItem('lang', resp.lang);
+      window.location.reload();
+    } catch (err) {
+      $langSelect.value = previousLang;
+      showMessage({
+        content: err.toString(),
+        type: "error",
+        duration: 5000,
+      });
+    } finally {
+      $langSelect.disabled = false;
+    }
+  });
+
+  // Add config button clicked
+  document.getElementById("addBtn").addEventListener('click', e => {
+    e.preventDefault();
+    configIndex = dnsConf.length;
+    dnsConf[configIndex] = { ...defaultDnsConf };
+    newConfIdx = configIndex;
+
+    // Create a new option
+    appendConfigToIndex(configIndex);
+
+    document.getElementById("index").value = configIndex;
+    showConf(configIndex);
+  });
+
+  // Rename config button clicked
+  document.getElementById("renameBtn").addEventListener('click', e => {
+    e.preventDefault();
+    if (configIndex < 0 || !dnsConf[configIndex]) return;
+    renamingIndex = renamingIndex === configIndex ? -1 : configIndex;
+    renderConfList();
+  });
+
+  // Delete config button clicked
+  document.getElementById("delBtn").addEventListener('click', e => {
+    e.preventDefault();
+    if (configIndex === newConfIdx) {
+      newConfIdx = -1;
+    }
+    const $index = document.getElementById("index");
+    $index.options[configIndex].disabled = true;
+    $index.options[configIndex].text = configIndex + 1 + " - Deleted";
+    renderConfList();
+    dnsConf[configIndex] = null;
+    while (dnsConf[configIndex] === null && configIndex >= 0) {
+      configIndex--;
+    }
+    if (configIndex >= 0) {
+      $index.value = configIndex;
+      showConf(configIndex);
+    } else {
+      document.getElementById("addBtn").click();
+    }
+  });
+
+  // Save config button clicked
+  document.querySelectorAll(".submit_btn").forEach($el => {
+    $el.addEventListener('click', async e => {
+      e.preventDefault();
+      // Drop DnsID when there is no idLabel (offline providers count as no idLabel)
+      if (!(DNS_PROVIDERS[dnsConf[configIndex].DnsName] || {}).idLabel) {
+        dnsConf[configIndex].DnsID = "";
+      }
+      try {
+        const resp = await request.post("./save", {
+          ...globalConf,
+          DnsConf: dnsConf
+        });
+        if (resp.result !== "ok") {
+          showMessage({
+            content: resp.result,
+            type: "error",
+            duration: 5000,
+          });
+        } else {
+          showMessage({
+            content: i18n("SaveSuccess"),
+            type: "success",
+            duration: 1500,
+          });
+          reloadConf(resp.dnsConf);
+        }
+      } catch (err) {
+        alert(`${err.toString()}`);
+      }
+    });
+  });
+
+  // Switch the active config
+  document.getElementById("index").addEventListener('change', e => {
+    configIndex = parseInt(e.target.value);
+    showConf(configIndex);
+  });
+
+  const DOMAIN_ROWS_COLLAPSED = 3;
+  const DOMAIN_ROWS_EXPANDED_MAX = 20;
+
+  function domainLineCount(value) {
+    if (!value) {
+      return 1;
+    }
+    return value.split(/\r\n|\r|\n/).length;
+  }
+
+  function syncDomainField(field) {
+    const textarea = field.querySelector("textarea");
+    const button = field.querySelector(".domains-expand");
+    if (!textarea || !button) {
+      return;
+    }
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    if (!expanded) {
+      textarea.rows = DOMAIN_ROWS_COLLAPSED;
+      return;
+    }
+    const lines = domainLineCount(textarea.value);
+    textarea.rows = Math.min(Math.max(lines, DOMAIN_ROWS_COLLAPSED), DOMAIN_ROWS_EXPANDED_MAX);
+  }
+
+  function syncDomainFields() {
+    document.querySelectorAll(".domains-field").forEach(syncDomainField);
+  }
+
+  function setDomainExpanded(button, expanded) {
+    const label = i18n(expanded ? "Collapse" : "Expand");
+    const tip = window.tooltips && window.tooltips[button.id];
+    if (tip) {
+      tip.originalTitle = label;
+      tip.hide();
+    }
+    button.title = label;
+    button.setAttribute("aria-expanded", expanded ? "true" : "false");
+    button.setAttribute("aria-label", label);
+    syncDomainField(button.closest(".domains-field"));
+  }
+
+  document.querySelectorAll(".domains-expand").forEach(button => {
+    const field = button.closest(".domains-field");
+    button.addEventListener("click", () => {
+      setDomainExpanded(button, button.getAttribute("aria-expanded") !== "true");
+    });
+    field.querySelector("textarea").addEventListener("input", () => syncDomainField(field));
+  });
+
+  // Init dnsConf
+  reloadConf("{{.DnsConf}}");
+</script>
+
+<!-- Log helpers and initialization -->
+<script>
+  // Fetch logs
+  const getLogs = async (loop = false) => {
+    let logsList = [];
+    try {
+      const resp = await request.get("./logs");
+      // A non-array response means an error message
+      if (!Array.isArray(resp)) {
+        throw new Error(resp);
+      }
+      logsList = resp;
+    } catch (err) {
+      showMessage({
+        content: err.toString(),
+        type: "error",
+        duration: 5000,
+      });
+      return;
+    } finally {
+      if (loop) {
+        setTimeout(getLogs, 5 * 1000, true);
+      }
+    }
+    const $logs = document.getElementById("logs");
+    // Check whether the scroller is at the bottom
+    const isBottom = $logs.scrollHeight - $logs.scrollTop - $logs.clientHeight < 10;
+    $logs.value = logsList.join("");
+    // Keep it pinned to the bottom when it already was
+    if (isBottom) {
+      $logs.scrollTop = $logs.scrollHeight;
+    }
+    const oldLogItem = localStorage.getItem("logItem") || "";
+    localStorage.setItem(
+      "logItem",
+      logsList[logsList.length - 1] || ""
+    );
+    // Compute the incremental log lines
+    const newLogsList = logsList.slice(
+      // oldLogItem may repeat; indexOf would always report new logs, so use lastIndexOf
+      logsList.lastIndexOf(oldLogItem) + 1
+    );
+    // Skip when the panel is visible or there are no new logs
+    if (
+      !newLogsList.length ||
+      document.getElementById("logs-panel").style.visibility !== "hidden"
+    ) {
+      return;
+    }
+    const $logsBtn = document.getElementById("logsBtn");
+    $logsBtn.classList.add("unread");
+    $logsBtn.dataset.title = i18nFmt("NewLogs", newLogsList.length);
+    // With 3 or fewer new lines show them all, otherwise show the last 2 and mention the rest
+    if (newLogsList.length <= 3) {
+      for (const line of newLogsList) {
+        showMessage({
+          type: "info",
+          content: line,
+        });
+        await delay(800);
+      }
+    } else {
+      showMessage({
+        type: "info",
+        content: i18nFmt("MoreLogs", newLogsList.length - 2)
+      });
+      for (const line of newLogsList.slice(-2)) {
+        showMessage({
+          type: "info",
+          content: line,
+        });
+        await delay(800);
+      }
+    }
+  }
+
+  // Clear logs
+  document.getElementById("clearLogBtn").addEventListener('click', async e => {
+    e.preventDefault();
+    try {
+      await request.get("./clearLog");
+      getLogs();
+    } catch (err) {
+      showMessage({
+        content: err.toString(),
+        type: "error",
+        duration: 5000,
+      });
+    }
+  });
+
+  // Show or hide the log panel
+  document.querySelectorAll('#logsBtn, #closeLogBtn, #mask').forEach($el => {
+    $el.addEventListener('click', () => {
+      // Clear the unread marker
+      const $logsBtn = document.getElementById("logsBtn");
+      $logsBtn.classList.remove("unread");
+      $logsBtn.dataset.title = ""
+      if (document.getElementById("logs-panel").style.visibility === "hidden") {
+        document.getElementById("logs-panel").style.visibility = "";
+        document.getElementById("mask").style.visibility = "";
+      } else {
+        document.getElementById("logs-panel").style.visibility = "hidden";
+        document.getElementById("mask").style.visibility = "hidden";
+      }
+    });
+  });
+
+  // Change password (standalone: verify the current password, not part of save)
+  const $changePwdBtn = document.getElementById("changePwdBtn");
+  if ($changePwdBtn) {
+    $changePwdBtn.addEventListener("click", async () => {
+      const $msg = document.getElementById("changePwdMsg");
+      const oldPwd = document.getElementById("OldPassword").value;
+      const newPwd = document.getElementById("NewPassword").value;
+      const confirmPwd = document.getElementById("ConfirmPassword").value;
+      $msg.className = "pwd-msg";
+      $msg.textContent = "";
+
+      if (!oldPwd || !newPwd) {
+        $msg.classList.add("fail");
+        $msg.textContent = i18n("PwdFillRequired");
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        $msg.classList.add("fail");
+        $msg.textContent = i18n("PwdMismatch");
+        return;
+      }
+
+      let resp;
+      try {
+        resp = await fetch("./changePassword", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ OldPassword: oldPwd, NewPassword: newPwd }),
+        });
+      } catch (e) {
+        $msg.classList.add("fail");
+        $msg.textContent = String(e);
+        return;
+      }
+      let data = {};
+      try { data = await resp.json(); } catch (e) { data = {}; }
+
+      if (resp.ok && data && data.Code === 200) {
+        $msg.classList.add("ok");
+        $msg.textContent = data.Msg || i18n("ChangePasswordOk");
+        document.getElementById("OldPassword").value = "";
+        document.getElementById("NewPassword").value = "";
+        document.getElementById("ConfirmPassword").value = "";
+      } else {
+        $msg.classList.add("fail");
+        $msg.textContent = (data && data.Msg) || i18n("PwdChangeFailed");
+      }
+    });
+  }
+
+  // Poll logs after the page has loaded
+  document.addEventListener('DOMContentLoaded', () => getLogs(true));
+</script>
+
+<!-- Theme helpers and initialization -->
+<script src="./static/theme.js"></script>
+
+<!-- Test helpers -->
+<script>
+  // Mock webhook test
+  document.getElementById("webhookTestBtn").addEventListener('click', async e => {
+    e.preventDefault();
+    try {
+      await request.post("./webhookTest", {
+        URL: globalConf.WebhookURL,
+        RequestBody: globalConf.WebhookRequestBody,
+        Headers: globalConf.WebhookHeaders,
+      });
+      showMessage({
+        content: i18n("WebhookTestOk"),
+        type: "success",
+      });
+    } catch (err) {
+      showMessage({
+        content: err.toString(),
+        type: "error",
+        duration: 5000,
+      });
+    }
+  });
+
+  // Regular expression test
+  const $ipv6Reg = document.getElementById("Ipv6Reg");
+  const ipv6RegTooltip = new Tooltip($ipv6Reg, ['manual', 'focus']);
+  // IPv6 interface information
+  const $ipv6NetInterface = document.getElementById("Ipv6NetInterface");
+  const ipv6Dict = Array.from($ipv6NetInterface.options).reduce((acc, option) => {
+    // Supports IPv4-mapped IPv6, e.g. ::ffff:192.168.1.102
+    const ipv6s = option.innerText.match(/([0-9a-fA-F:.]{2,})/g);
+    if (ipv6s) {
+      acc[option.value] = ipv6s;
+    }
+    return acc;
+  }, {});
+  $ipv6Reg.addEventListener('input', e => {
+    // Skip when empty
+    if (!$ipv6Reg.value) {
+      ipv6RegTooltip.hide();
+      return;
+    }
+    const curIpv6s = ipv6Dict[$ipv6NetInterface.value] || [];
+    // Pick the Nth IPv6 address
+    const ipv6IndexMatch = $ipv6Reg.value.match(/^@(\d+)$/);
+    if (ipv6IndexMatch) {
+      const idx = parseInt(ipv6IndexMatch[1]) - 1;
+      if (idx < 0 || idx >= curIpv6s.length) {
+        ipv6RegTooltip.show({
+          title: i18n("Ipv6IndexOutOfRange"),
+          html: true,
+          placement: "top",
+        });
+        return;
+      }
+      ipv6RegTooltip.show({
+        title: i18nFmt("Ipv6Matched", curIpv6s[idx]),
+        placement: "top",
+      });
+      return;
+    }
+
+    // Validate the regular expression
+    let reg;
+    try {
+      reg = new RegExp($ipv6Reg.value);
+    } catch (err) {
+      ipv6RegTooltip.show({
+        title: i18n("Ipv6InvalidRegex"),
+        html: true,
+        placement: "top",
+      });
+      return;
+    }
+    // Show the regular expression match result
+    for (const ipv6 of curIpv6s) {
+      if (reg.test(ipv6)) {
+        ipv6RegTooltip.show({
+          title: i18nFmt("Ipv6Matched", ipv6),
+          placement: "top",
+        });
+        return;
+      }
+    }
+    ipv6RegTooltip.show({
+      title: i18n("Ipv6NoMatch"),
+      html: true,
+      placement: "top",
+    });
+  });
+</script>
+
+</html>

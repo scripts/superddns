@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <title data-i18n="DocTitleDashboard">supperddns · Dashboard</title>
+  <style>
+    :root {
+      --background: #f5f7fa;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --muted: #eef2f7;
+      --muted-foreground: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #eef2f7;
+      --accent: #e8f0fe;
+      --ring: #3b82f6;
+      --tech-1: #2563eb;
+      --tech-2: #06b6d4;
+      --grid-line: rgb(37 99 235 / 0.05);
+      --ok: #16a34a;
+      --fail: #ef4444;
+      --idle: #94a3b8;
+      --info: #2563eb;
+      --warning: #d97706;
+      --radius: 0.625rem;
+      --radius-sm: 0.375rem;
+      --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+      --glow: 0 0 16px rgb(37 99 235 / 0.16);
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+        "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --background: #070b14;
+      --foreground: #e2e8f0;
+      --card: #0d1424;
+      --muted: #111a2e;
+      --muted-foreground: #7d8db0;
+      --border: #1c2740;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #131c31;
+      --accent: #16233d;
+      --ring: #38bdf8;
+      --grid-line: rgb(56 189 248 / 0.05);
+      --ok: #34d399;
+      --fail: #f87171;
+      --idle: #64748b;
+      --info: #60a5fa;
+      --warning: #fbbf24;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+      --glow: 0 0 18px rgb(56 189 248 / 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--foreground);
+      font-family: var(--font);
+      line-height: 1.7;
+      letter-spacing: 0.01em;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(1000px 480px at 88% -12%, color-mix(in srgb, var(--tech-2) 8%, transparent), transparent 62%),
+        radial-gradient(900px 480px at -8% 112%, color-mix(in srgb, var(--tech-1) 9%, transparent), transparent 62%),
+        var(--background);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 34px 34px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--tech-1), var(--tech-2), transparent);
+      opacity: 0.55;
+    }
+
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      font-size: 1rem;
+      margin-right: 0.8rem;
+      color: var(--foreground);
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.4rem;
+      box-shadow: var(--glow);
+    }
+
+    .nav a.nl, .nav button.nl {
+      display: inline-flex;
+      align-items: center;
+      height: 2rem;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav a.nl:hover, .nav button.nl:hover { background: var(--accent); color: var(--foreground); }
+    .nav a.nl.active {
+      background: var(--secondary);
+      color: var(--foreground);
+      box-shadow: inset 0 -2px 0 var(--tech-1);
+    }
+
+    .nav .right { margin-left: auto; display: flex; gap: 0.45rem; align-items: center; }
+
+    .lang-select {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+      font-family: var(--font);
+      cursor: pointer;
+    }
+
+    .mini-select {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      padding: 0.2rem 0.45rem;
+      font-family: var(--font);
+      cursor: pointer;
+    }
+
+    #ulTable { table-layout: fixed; }
+
+    #ulTable .ell {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .update-detail {
+      color: var(--muted-foreground);
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .update-detail.open {
+      color: var(--foreground);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    @media (max-width: 640px) {
+      #ulTable { table-layout: fixed; }
+      #ulTable colgroup { display: none; }
+      #ulTable th:nth-child(2),
+      #ulTable td:nth-child(2),
+      #ulTable th:nth-child(3),
+      #ulTable td:nth-child(3),
+      #ulTable th:nth-child(4),
+      #ulTable td:nth-child(4),
+      #ulTable th:nth-child(6),
+      #ulTable td:nth-child(6),
+      #ulTable th:nth-child(8),
+      #ulTable td:nth-child(8) { display: none; }
+      #ulTable th:nth-child(1),
+      #ulTable td:nth-child(1) { width: 96px; }
+      #ulTable th:nth-child(7),
+      #ulTable td:nth-child(7) { width: 54px; }
+      #ulTable th:nth-child(9),
+      #ulTable td:nth-child(9) { width: 118px; }
+      #ulTable th, #ulTable td { padding: 0.45rem 0.35rem; font-size: 0.74rem; }
+      #ulTable .ell { white-space: normal; word-break: break-all; overflow: visible; text-overflow: clip; }
+      #clearUpdateLog { white-space: nowrap; }
+      #ulCount { display: none; }
+    }
+
+    main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 3.5rem; }
+
+    .page-head { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .page-head h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+    .page-head p { margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--muted-foreground); }
+    .page-head .hint { margin-left: auto; font-size: 0.75rem; color: var(--muted-foreground); display: inline-flex; align-items: center; gap: 0.45rem; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* KPI cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 0.95rem 1.1rem;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--tech-1), var(--tech-2), transparent);
+      opacity: 0.65;
+    }
+
+    .card:hover { border-color: color-mix(in srgb, var(--ring) 45%, var(--border)); box-shadow: var(--glow); }
+
+    .card .k { font-size: 0.76rem; color: var(--muted-foreground); font-weight: 500; }
+    .card .v { font-size: 1.6rem; font-weight: 700; margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+    .card .v.ok { color: var(--ok); }
+    .card .v.fail { color: var(--fail); }
+    .card .v.small { font-size: 0.95rem; word-break: break-all; font-family: var(--mono); }
+
+    /* panels */
+    .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 0.9rem; margin-bottom: 0.9rem; }
+    .grid.equal { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) { .grid, .grid.equal { grid-template-columns: 1fr; } }
+
+    .panel {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1rem 1.1rem;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--tech-1), var(--tech-2), transparent);
+      opacity: 0.5;
+    }
+
+    .panel:hover { border-color: color-mix(in srgb, var(--ring) 40%, var(--border)); }
+
+    .panel h2 { margin: 0 0 0.2rem; font-size: 0.92rem; font-weight: 600; }
+    .panel .desc { margin: 0 0 0.6rem; font-size: 0.75rem; color: var(--muted-foreground); }
+
+    .chart { width: 100%; height: 280px; }
+    .chart.tall { height: 300px; }
+    .empty { color: var(--muted-foreground); font-size: 0.84rem; padding: 2.5rem 0; text-align: center; }
+
+    /* switch timeline */
+    .timeline { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; }
+    .timeline li {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0 0.5rem 1.1rem;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.83rem;
+      flex-wrap: wrap;
+    }
+    .timeline li:last-child { border-bottom: none; }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: 0.15rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tech-2);
+      box-shadow: 0 0 6px var(--tech-2);
+    }
+    .timeline .t { color: var(--muted-foreground); font-size: 0.72rem; min-width: 118px; font-family: var(--mono); }
+
+    .pill {
+      padding: 0.08rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      background: var(--secondary);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    .arrow { color: var(--tech-2); }
+
+    /* audit table */
+    .panel-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+    .panel-head h2 { margin: 0; }
+    .panel-head .tools { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+
+    .btn-ghost {
+      font-size: 0.75rem;
+      padding: 0.22rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      font-family: var(--font);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover { color: var(--fail); border-color: var(--fail); }
+
+    .table-wrap { max-height: 400px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th {
+      color: var(--muted-foreground);
+      font-weight: 500;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      background: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--muted); }
+    td.wrap { word-break: break-all; }
+    td.mono { font-family: var(--mono); font-size: 0.76rem; white-space: nowrap; }
+
+    .tag {
+      display: inline-block;
+      padding: 0.06rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .tag.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+    .tag.fail { background: color-mix(in srgb, var(--fail) 12%, transparent); color: var(--fail); border-color: color-mix(in srgb, var(--fail) 30%, transparent); }
+    .tag.info { background: color-mix(in srgb, var(--info) 12%, transparent); color: var(--info); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
+    .tag.warn { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
+
+    .muted { color: var(--muted-foreground); font-size: 0.76rem; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="./static/logo.png" alt="supperddns logo" width="24" height="24" />
+        <span>supperddns</span>
+      </a>
+      <a class="nl" href="./" data-i18n="NavSettings">Settings</a>
+      <a class="nl active" href="./dashboard" data-i18n="NavDashboard">Dashboard</a>
+      <span class="right">
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="zh" data-i18n="LangZh">Chinese</option>
+          <option value="en">English</option>
+        </select>
+          <a class="nl" href="./logout" data-i18n="Logout">Logout</a>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 data-i18n="DashboardTitle">Dashboard</h1>
+        <p data-i18n="DashboardSubtitle">Probes, provider switches and admin operations</p>
+      </div>
+      <span class="hint"><span class="pulse"></span><span id="refreshHint" data-i18n="AutoRefresh">Auto refresh every 10s</span></span>
+    </div>
+
+    <section class="cards" aria-label="Overview">
+      <div class="card"><div class="k" data-i18n="KpiProbes">Probe runs</div><div class="v" id="cProbe">-</div></div>
+      <div class="card"><div class="k" data-i18n="KpiSuccess">Updates OK</div><div class="v ok" id="cOk">-</div></div>
+      <div class="card"><div class="k" data-i18n="KpiFailed">Updates failed</div><div class="v fail" id="cFail">-</div></div>
+      <div class="card"><div class="k" data-i18n="KpiSwitches">Provider switches</div><div class="v" id="cSwitch">-</div></div>
+      <div class="card"><div class="k" data-i18n="KpiProvider">Current provider</div><div class="v small" id="cProvider">-</div></div>
+      <div class="card"><div class="k" data-i18n="KpiIp">Current IPv4 / IPv6</div><div class="v small" id="cIp">-</div></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2 data-i18n="ProbeTrend">Probe trend</h2>
+        <p class="desc" data-i18n="ProbeTrendDesc">Last 60 probe runs (success / failed / unchanged)</p>
+        <div class="chart tall" id="probeChart"></div>
+        <div class="empty" id="probeEmpty" data-i18n="EmptyProbes" hidden>No probe data yet. Probing starts after saving a config.</div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="ResultShare">Result share</h2>
+        <p class="desc" data-i18n="ResultShareDesc">Distribution of all domain update results</p>
+        <div class="chart tall" id="resultDonut"></div>
+        <div class="empty" id="donutEmpty" data-i18n="EmptyData" hidden>No data</div>
+      </div>
+    </section>
+
+    <section class="grid equal">
+      <div class="panel">
+        <h2 data-i18n="ProviderDist">Provider distribution</h2>
+        <p class="desc" data-i18n="ProviderDistDesc">Probe runs per DNS provider (top 8)</p>
+        <div class="chart" id="providerBars"></div>
+        <div class="empty" id="barsEmpty" data-i18n="EmptyData" hidden>No data</div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="SwitchTimeline">Switch timeline</h2>
+        <p class="desc" data-i18n="SwitchTimelineDesc">Provider changes recorded on config save</p>
+        <ul class="timeline" id="switchList"></ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="UpdateLogs">Dynamic DNS update records</h2>
+        <span class="tools">
+          <select class="mini-select" id="ulStatus" aria-label="Filter by result">
+            <option value="changed" data-i18n="UlChanged" selected>Changes only</option>
+            <option value="all" data-i18n="UlAll">All records</option>
+            <option value="success" data-i18n="Success">Success</option>
+            <option value="failed" data-i18n="Failed">Failed</option>
+            <option value="nothing" data-i18n="Unchanged">Unchanged</option>
+          </select>
+          <select class="mini-select" id="ulProvider" aria-label="Filter by provider">
+            <option value="" data-i18n="UlAllProviders">All providers</option>
+          </select>
+          <span class="muted" id="ulCount"></span>
+          <button class="btn-ghost" id="clearUpdateLog" type="button" data-i18n="ClearUpdateLog">Clear records</button>
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table id="ulTable" aria-label="Update records">
+          <colgroup>
+            <col style="width:154px">
+            <col style="width:132px">
+            <col style="width:86px">
+            <col style="width:46px">
+            <col style="width:146px">
+            <col style="width:126px">
+            <col style="width:64px">
+            <col style="width:62px">
+            <col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th data-i18n="ThTime">Time</th>
+              <th data-i18n="ThConfig">Config</th>
+              <th data-i18n="ThProvider">Provider</th>
+              <th data-i18n="ThType">Type</th>
+              <th data-i18n="ThDomain">Domain</th>
+              <th data-i18n="ThIpAddr">IP</th>
+              <th data-i18n="ThStatus">Result</th>
+              <th data-i18n="ThCost">Duration</th>
+              <th data-i18n="ThDetail">Detail</th>
+            </tr>
+          </thead>
+          <tbody id="ulBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="AuditLogs">Admin audit logs</h2>
+        <span class="tools">
+          <span class="muted" id="auditCount"></span>
+          <span class="muted" data-i18n="AuditNosClear">Audit trail, cannot be deleted</span>
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Admin audit logs">
+          <thead>
+            <tr>
+              <th data-i18n="ThTime">Time</th>
+              <th data-i18n="ThUser">User</th>
+              <th data-i18n="ThAction">Action</th>
+              <th data-i18n="ThIp">Source IP</th>
+              <th data-i18n="ThDetail">Detail</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./static/i18n.js"></script>
+  <script src="./static/echarts.min.js"></script>
+  <script>
+    /* ---------- theme & language ---------- */
+    var lastStats = null, lastAudits = [], lastSwitches = [];
+
+    (function () {
+      // light theme only: drop any preference left by older builds
+      document.documentElement.removeAttribute("data-theme");
+      try { localStorage.removeItem("theme"); } catch (e) { /* ignore */ }
+
+      var $lang = document.getElementById("langSelect");
+      $lang.value = getCurrentLang().startsWith("zh") ? "zh" : "en";
+      $lang.addEventListener("change", function () {
+        localStorage.setItem("lang", $lang.value);
+        convertDom();
+        renderCharts(lastStats);
+        renderSwitches(lastSwitches);
+        renderAudits(lastAudits);
+        renderUpdates(lastUpdates);
+        // best-effort: keep server runtime-log language in sync
+        fetch("./setLang", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Lang: $lang.value })
+        }).catch(function () {});
+      });
+    })();
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function fmtTime(ts) {
+      var d = new Date(ts * 1000);
+      function p(n) { return (n < 10 ? "0" : "") + n; }
+      return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " +
+        p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ---------- ECharts ---------- */
+    var charts = {};
+
+    function chart(id) {
+      if (!charts[id]) charts[id] = echarts.init(document.getElementById(id));
+      return charts[id];
+    }
+
+    function baseOption() {
+      return {
+        backgroundColor: "transparent",
+        textStyle: { fontFamily: cssVar("--font"), color: cssVar("--foreground") },
+        tooltip: {
+          backgroundColor: cssVar("--card"),
+          borderColor: cssVar("--border"),
+          textStyle: { color: cssVar("--foreground"), fontSize: 12 },
+          confine: true
+        }
+      };
+    }
+
+    function toggleEmpty(chartId, emptyId, hasData) {
+      document.getElementById(chartId).style.display = hasData ? "" : "none";
+      document.getElementById(emptyId).hidden = hasData;
+    }
+
+    function renderProbeChart(probes) {
+      var data = (probes || []).slice(-60);
+      toggleEmpty("probeChart", "probeEmpty", data.length > 0);
+      if (!data.length) return;
+      var ok = cssVar("--ok"), fail = cssVar("--fail"), idle = cssVar("--idle");
+      var muted = cssVar("--muted-foreground"), border = cssVar("--border");
+      var names = [i18n("Success"), i18n("Failed"), i18n("Unchanged")];
+      var opt = baseOption();
+      opt.legend = {
+        data: names,
+        top: 0, right: 0, itemWidth: 10, itemHeight: 10,
+        textStyle: { color: muted, fontSize: 11 }
+      };
+      opt.grid = { left: 36, right: 12, top: 34, bottom: 46 };
+      opt.xAxis = {
+        type: "category",
+        data: data.map(function (d) { return fmtTime(d.ts); }),
+        axisLine: { lineStyle: { color: border } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 10, hideOverlap: true }
+      };
+      opt.yAxis = {
+        type: "value", minInterval: 1,
+        axisLabel: { color: muted, fontSize: 10 },
+        splitLine: { lineStyle: { color: border, type: "dashed" } }
+      };
+      opt.dataZoom = [{ type: "inside", xAxisIndex: 0 }];
+      function series(name, key, color) {
+        return {
+          name: name, type: "bar", stack: "total",
+          barMaxWidth: 18,
+          itemStyle: { color: color, borderRadius: [2, 2, 0, 0] },
+          emphasis: { focus: "series" },
+          data: data.map(function (d) { return d[key] || 0; })
+        };
+      }
+      opt.series = [series(names[0], "success", ok), series(names[1], "failed", fail), series(names[2], "nothing", idle)];
+      opt.tooltip.trigger = "axis";
+      opt.tooltip.axisPointer = { type: "shadow" };
+      chart("probeChart").setOption(opt, true);
+    }
+
+    function renderDonut(totals) {
+      var parts = [
+        { name: i18n("Success"), value: totals.success || 0, c: cssVar("--ok") },
+        { name: i18n("Failed"), value: totals.failed || 0, c: cssVar("--fail") },
+        { name: i18n("Unchanged"), value: totals.nothing || 0, c: cssVar("--idle") }
+      ];
+      var total = parts.reduce(function (a, b) { return a + b.value; }, 0);
+      toggleEmpty("resultDonut", "donutEmpty", total > 0);
+      if (!total) return;
+      var muted = cssVar("--muted-foreground");
+      var opt = baseOption();
+      opt.tooltip.trigger = "item";
+      opt.tooltip.formatter = "{b}: {c} ({d}%)";
+      opt.legend = {
+        orient: "vertical", right: 8, top: "middle",
+        itemWidth: 10, itemHeight: 10,
+        textStyle: { color: muted, fontSize: 12 },
+        formatter: function (name) {
+          var p = parts.filter(function (x) { return x.name === name; })[0];
+          return name + "  " + p.value;
+        }
+      };
+      opt.series = [{
+        type: "pie",
+        radius: ["52%", "74%"],
+        center: ["38%", "50%"],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: cssVar("--card"), borderWidth: 2, borderRadius: 6 },
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 14, fontWeight: 600, color: cssVar("--foreground") },
+          itemStyle: { shadowBlur: 12, shadowColor: "rgba(0,0,0,0.2)" }
+        },
+        data: parts.map(function (p) { return { name: p.name, value: p.value, itemStyle: { color: p.c } }; })
+      }];
+      opt.title = {
+        text: String(total),
+        subtext: i18n("TotalUpdates"),
+        left: "38%",
+        top: "40%",
+        textAlign: "center",
+        textStyle: { color: cssVar("--foreground"), fontSize: 24, fontWeight: 700 },
+        subtextStyle: { color: muted, fontSize: 11 }
+      };
+      chart("resultDonut").setOption(opt, true);
+    }
+
+    function renderProviderBars(byProvider) {
+      var entries = Object.keys(byProvider || {}).map(function (k) { return [k, byProvider[k]]; })
+        .sort(function (a, b) { return a[1] - b[1]; }).slice(-8);
+      toggleEmpty("providerBars", "barsEmpty", entries.length > 0);
+      if (!entries.length) return;
+      var muted = cssVar("--muted-foreground"), border = cssVar("--border");
+      var opt = baseOption();
+      opt.grid = { left: 8, right: 40, top: 8, bottom: 8, containLabel: true };
+      opt.tooltip.trigger = "axis";
+      opt.tooltip.axisPointer = { type: "shadow" };
+      opt.xAxis = {
+        type: "value", minInterval: 1,
+        axisLabel: { color: muted, fontSize: 10 },
+        splitLine: { lineStyle: { color: border, type: "dashed" } }
+      };
+      opt.yAxis = {
+        type: "category",
+        data: entries.map(function (e) { return e[0]; }),
+        axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: cssVar("--foreground"), fontSize: 12 }
+      };
+      opt.series = [{
+        type: "bar",
+        barMaxWidth: 18,
+        data: entries.map(function (e) { return e[1]; }),
+        itemStyle: {
+          borderRadius: [0, 6, 6, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+            { offset: 0, color: cssVar("--tech-1") }, { offset: 1, color: cssVar("--tech-2") }
+          ])
+        },
+        label: { show: true, position: "right", color: muted, fontSize: 11 }
+      }];
+      chart("providerBars").setOption(opt, true);
+    }
+
+    function renderCharts(stats) {
+      if (!stats) return;
+      var sum = stats.summary || {};
+      renderProbeChart(stats.probes);
+      renderDonut(sum.totals || {});
+      renderProviderBars(sum.by_provider);
+    }
+
+    window.addEventListener("resize", function () {
+      Object.keys(charts).forEach(function (k) { charts[k].resize(); });
+    });
+
+    /* ---------- timeline & audit ---------- */
+    function renderSwitches(switches) {
+      var el = document.getElementById("switchList");
+      if (!switches || !switches.length) {
+        el.innerHTML = '<div class="empty">' + esc(i18n("EmptySwitches")) + '</div>';
+        return;
+      }
+      el.innerHTML = switches.slice().reverse().slice(0, 50).map(function (sw) {
+        return '<li><span class="t">' + esc(fmtTime(sw.ts)) + '</span>' +
+          '<span class="pill">' + esc(sw.from || "?") + '</span><span class="arrow">→</span>' +
+          '<span class="pill">' + esc(sw.to || "?") + '</span>' +
+          '<span class="muted">' + esc(sw.username) + '</span></li>';
+      }).join("");
+    }
+
+    /* legacy Chinese action values -> i18n keys (data recorded before i18n) */
+    var LEGACY_AUDIT = {
+      "\u767b\u5f55\u9501\u5b9a": "audit.locked", "\u521d\u59cb\u5316\u8d26\u6237": "audit.init_account",
+      "\u767b\u5f55\u6210\u529f": "audit.login_success", "\u767b\u5f55\u5931\u8d25": "audit.login_failed",
+      "\u9000\u51fa\u767b\u5f55": "audit.logout", "\u6e05\u7a7a\u8fd0\u884c\u65e5\u5fd7": "audit.clear_log",
+      "\u4fee\u6539\u8bed\u8a00": "audit.set_lang", "\u6d4b\u8bd5Webhook": "audit.webhook_test",
+      "\u6e05\u7a7a\u64cd\u4f5c\u65e5\u5fd7": "audit.clear_audit", "\u4fdd\u5b58\u914d\u7f6e": "audit.save_config"
+    };
+
+    function auditKey(action) { return LEGACY_AUDIT[action] || action; }
+
+    function auditTag(key) {
+      if (key.indexOf("failed") >= 0 || key.indexOf("locked") >= 0) return "fail";
+      if (key.indexOf("success") >= 0 || key.indexOf("init") >= 0) return "ok";
+      if (key.indexOf("clear") >= 0 || key.indexOf("logout") >= 0) return "warn";
+      return "info";
+    }
+
+    function auditDetail(detail) {
+      if (!detail) return "-";
+      return detail.indexOf("audit.") === 0 ? i18n(detail) : detail;
+    }
+
+    function renderAudits(audits) {
+      var body = document.getElementById("auditBody");
+      document.getElementById("auditCount").textContent = audits.length
+        ? i18nFmt("CountAudits", audits.length)
+        : "";
+      if (!audits.length) {
+        body.innerHTML = '<tr><td colspan="5"><div class="empty">' + esc(i18n("EmptyAudits")) + '</div></td></tr>';
+        return;
+      }
+      body.innerHTML = audits.map(function (a) {
+        var key = auditKey(a.action);
+        return '<tr><td class="mono">' + esc(fmtTime(a.ts)) + '</td><td>' + esc(a.username || "-") + '</td>' +
+          '<td><span class="tag ' + auditTag(key) + '">' + esc(i18n(key)) + '</span></td>' +
+          '<td class="mono">' + esc(a.ip) + '</td><td class="wrap">' + esc(auditDetail(a.detail)) + '</td></tr>';
+      }).join("");
+    }
+
+    /* ---------- update records ---------- */
+    var lastUpdates = null;
+
+    function updateQuery() {
+      var st = document.getElementById("ulStatus").value;
+      var pv = document.getElementById("ulProvider").value;
+      var q = "limit=300";
+      if (st === "changed") q += "&changed=1";
+      else if (st && st !== "all") q += "&status=" + encodeURIComponent(st);
+      if (pv) q += "&provider=" + encodeURIComponent(pv);
+      return q;
+    }
+
+    function renderUpdateProviderOptions(providers) {
+      var sel = document.getElementById("ulProvider");
+      var current = sel.value;
+      var opts = '<option value="">' + esc(i18n("UlAllProviders")) + '</option>';
+      (providers || []).forEach(function (p) {
+        opts += '<option value="' + esc(p) + '">' + esc(p) + '</option>';
+      });
+      sel.innerHTML = opts;
+      if (current && (providers || []).indexOf(current) >= 0) sel.value = current;
+    }
+
+    function renderUpdates(resp) {
+      if (!resp) return;
+      var items = resp.items || [];
+      var total = resp.total || {};
+      document.getElementById("ulCount").textContent = total.total
+        ? i18nFmt("UpdateSummary", total.total, total.success || 0, total.failed || 0)
+        : "";
+      renderUpdateProviderOptions(resp.providers || []);
+      var body = document.getElementById("ulBody");
+      if (!items.length) {
+        body.innerHTML = '<tr><td colspan="9"><div class="empty">' +
+          esc(i18n("EmptyUpdateLogs")) + '</div></td></tr>';
+        return;
+      }
+      body.innerHTML = items.map(function (u) {
+        var cls = u.status_code === "success" ? "ok" : (u.status_code === "failed" ? "fail" : "info");
+        var st = u.status_code === "success" ? i18n("Success")
+          : (u.status_code === "failed" ? i18n("Failed") : i18n("Unchanged"));
+        var detailLines = String(u.detail || "").split("\n").filter(function (x) { return x; });
+        var lastLine = detailLines.length ? detailLines[detailLines.length - 1] : "-";
+        return '<tr><td class="mono ell" title="' + esc(u.ts || "") + '">' + esc((u.ts || "-").slice(5)) + '</td>' +
+          '<td class="wrap ell" title="' + esc(u.config || "") + '">' + esc(u.config || "-") + '</td>' +
+          '<td class="mono">' + esc(u.provider || "-") + '</td>' +
+          '<td class="mono">' + esc(u.record_type || "-") + '</td>' +
+          '<td class="wrap ell" title="' + esc(u.domain || "") + '">' + esc(u.domain || "-") + '</td>' +
+          '<td class="mono ell" title="' + esc(u.ip || "") + '">' + esc(u.ip || "-") + '</td>' +
+          '<td><span class="tag ' + cls + '">' + esc(st) + '</span></td>' +
+          '<td class="mono">' + (u.duration_ms == null ? "-" : esc(String(u.duration_ms)) + "ms") + '</td>' +
+          '<td class="wrap update-detail" title="' + esc(u.detail || "") + '">' + esc(u.detail || lastLine) + '</td></tr>';
+      }).join("");
+    }
+
+    async function refreshUpdates() {
+      try {
+        lastUpdates = await fetchJSON("./updateLogs?" + updateQuery());
+        renderUpdates(lastUpdates);
+      } catch (e) { /* redirect or network error */ }
+    }
+
+    /* ---------- data ---------- */
+    async function fetchJSON(url) {
+      var resp = await fetch(url, { credentials: "same-origin", redirect: "manual" });
+      if (resp.type === "opaqueredirect" || resp.status === 307 || resp.status === 302) {
+        window.location.href = "./login";
+        throw new Error("redirect");
+      }
+      if (resp.status === 403) {
+        document.body.innerHTML = '<div class="empty">' + esc(i18n("WanDenied")) + '</div>';
+        throw new Error("403");
+      }
+      return resp.json();
+    }
+
+    async function refresh() {
+      try {
+        var stats = await fetchJSON("./stats");
+        lastStats = stats;
+        var sum = stats.summary || {};
+        document.getElementById("cProbe").textContent = sum.probe_count || 0;
+        document.getElementById("cOk").textContent = (sum.totals || {}).success || 0;
+        document.getElementById("cFail").textContent = (sum.totals || {}).failed || 0;
+        document.getElementById("cSwitch").textContent = sum.switch_count || 0;
+        var last = sum.last;
+        document.getElementById("cProvider").textContent = last ? last.provider : "-";
+        document.getElementById("cIp").textContent = last ? ((last.ipv4 || "-") + " / " + (last.ipv6 || "-")) : "-";
+        renderCharts(stats);
+        lastSwitches = stats.switches || [];
+        renderSwitches(lastSwitches);
+        lastAudits = (await fetchJSON("./auditLogs")) || [];
+        lastUpdates = await fetchJSON("./updateLogs?" + updateQuery());
+        renderUpdates(lastUpdates);
+        renderAudits(lastAudits);
+      } catch (e) { /* redirect or network error */ }
+    }
+
+    document.getElementById("ulBody").addEventListener("click", function (e) {
+      var cell = e.target.closest(".update-detail");
+      if (cell) cell.classList.toggle("open");
+    });
+
+    document.getElementById("ulStatus").addEventListener("change", refreshUpdates);
+    document.getElementById("ulProvider").addEventListener("change", refreshUpdates);
+
+    document.getElementById("clearUpdateLog").addEventListener("click", async function () {
+      if (!confirm(i18n("ConfirmClearUpdateLog"))) return;
+      await fetch("./clearUpdateLog", { method: "POST", credentials: "same-origin" });
+      refresh();
+    });
+
+    // Audit logs are a permanent trail; the page offers no clear entry
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+
+</html>

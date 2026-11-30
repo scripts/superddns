@@ -1,0 +1,32 @@
+services:
+  supperddns:
+    image: supperddns:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    container_name: supperddns
+    restart: unless-stopped
+    ports:
+      - "${DDNS_PORT:-9876}:9876"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      DDNS_CONFIG_FILE_PATH: /data/myddns_config.yaml
+    volumes:
+      # config, stats and update records all live next to the config file
+      - ./data:/data
+    command: ["python3", "main.py", "-l", ":9876", "-f", "${UPDATE_INTERVAL:-300}"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:9876/', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
