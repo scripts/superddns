@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # supperddns
 
 [中文](README.CN.md) | [English](README.md)
