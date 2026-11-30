@@ -13,6 +13,8 @@ services:
     environment:
       TZ: ${TZ:-Asia/Shanghai}
       DDNS_CONFIG_FILE_PATH: /data/myddns_config.yaml
+      # optional: provide the credential encryption key instead of /data/myddns_secret.key
+      MYDDNS_SECRET_KEY: ${MYDDNS_SECRET_KEY:-}
     volumes:
       # config, stats and update records all live next to the config file
       - ./data:/data

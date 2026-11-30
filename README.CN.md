@@ -41,7 +41,7 @@ docker compose down              # 停止
 ```
 
 - 浏览器访问 `http://<主机IP>:9876`，首次登录即设置账号密码。
-- 配置、统计与更新记录都写在 `./data`（`myddns_config.yaml`、`myddns_stats.json`、`supperddns_updates.jsonl`），重建容器不丢配置；已有配置直接放进 `./data` 即可复用。
+- 配置、统计与更新记录都写在 `./data`（`myddns_config.yaml`、`myddns_stats.json`、`supperddns_updates.jsonl`），重建容器不丢配置；已有配置直接放进 `./data` 即可复用。加密密钥 `myddns_secret.key` 也在 `./data` 里，备份时要连它一起备份；也可以改用 `MYDDNS_SECRET_KEY` 环境变量提供密钥。
 - 端口、时区、更新间隔可用环境变量 `DDNS_PORT`、`TZ`、`UPDATE_INTERVAL` 覆盖；国内构建可加 `--build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple` 换源。
 - 「通过网卡获取 IP」在容器里读到的是容器网卡，需要按宿主机网卡取 IP 时，改为 `network_mode: host`（仅 Linux 宿主机）或改用接口方式。
 - 首次用公网地址初始化才会关闭「仅内网访问」；先用局域网地址登录会保留内网限制。反向代理部署时记得传 `X-Forwarded-For`，否则审计日志记录的 IP 是代理地址。
@@ -93,6 +93,7 @@ python -m pytest tests -q
 
 ## 安全说明
 
+- DNS 凭据（服务商 id / secret / extparam，含 `creds` 中各服务商副本）与 Webhook URL、Header、Body 写入配置文件前用 AES-256-GCM 加密（`enc:v1:` 前缀），密钥默认保存在配置文件同目录的 `myddns_secret.key`（0600），也可用环境变量 `MYDDNS_SECRET_KEY` 提供；账号密码始终以 bcrypt 哈希存储
 - 登录会话 Cookie 带 `HttpOnly` 与 `SameSite=Lax`，HTTPS 下自动加 `Secure`
 - 状态变更接口校验 Origin/Referer 同源，跨站请求返回 403
 - 公网 IP 探测接口拒绝内网、回环、链路本地与保留地址；Webhook 测试仅接受 http(s) 地址

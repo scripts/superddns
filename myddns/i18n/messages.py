@@ -142,5 +142,9 @@ CATALOG = {
     'msg.zip_decompress_failed': {"zh": '解压 zip 文件失败: %s', "en": 'Failed to decompress the zip file: %s'},
     'msg.zip_exe_not_found': {"zh": '在 zip 文件中未找到可执行文件: "%s"', "en": 'Executable not found in the zip file: "%s"'},
     'msg.csrf_blocked': {"zh": '跨站请求被拒绝', "en": 'Cross-site request blocked'},
+    'msg.crypto_key_generated': {"zh": '已生成配置文件加密密钥：%s（请与配置文件一同备份）', "en": 'Generated a config encryption key: %s (back it up together with the config file)'},
+    'msg.crypto_key_missing': {"zh": '找不到加密密钥，无法解密已加密的凭据；请恢复 %s 或设置 MYDDNS_SECRET_KEY', "en": 'Encryption key not found, cannot decrypt stored credentials; restore %s or set MYDDNS_SECRET_KEY'},
+    'msg.crypto_decrypt_failed': {"zh": '解密凭据失败（字段 %s）：%s', "en": 'Failed to decrypt credential (%s): %s'},
+    'msg.crypto_encrypt_failed': {"zh": '加密凭据失败，已取消保存：%s', "en": 'Failed to encrypt credentials, save aborted: %s'},
     'msg.probe_target_blocked': {"zh": '探测目标不能是内网、回环或保留地址', "en": 'Probe target must not be a private, loopback or reserved address'},
 }

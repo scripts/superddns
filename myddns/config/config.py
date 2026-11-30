@@ -12,6 +12,7 @@ import yaml
 from myddns.config.net_interface import get_net_interface
 from myddns.config.password_validator import validate as validate_password
 from myddns.util.bcrypt_util import hash_password, is_hashed_password
+from myddns.util.crypto import open_str, seal_config
 from myddns.util.http_client_util import create_bound_no_proxy_http_client, create_http_client_with_interface
 from myddns.util.messages import log, log_str, init_log_lang
 from myddns.util.user import get_config_file_path
@@ -125,9 +126,9 @@ class DnsConfig:
             },
             dns={
                 "name": dns.get("name", "") or "",
-                "id": dns.get("id", "") or "",
-                "secret": dns.get("secret", "") or "",
-                "ext_param": dns.get("extparam", "") or "",
+                "id": open_str(dns.get("id", "") or "", "dns.id"),
+                "secret": open_str(dns.get("secret", "") or "", "dns.secret"),
+                "ext_param": open_str(dns.get("extparam", "") or "", "dns.extparam"),
             },
             ttl=str(d.get("ttl", "") or ""),
             http_interface=d.get("httpinterface", "") or "",
@@ -135,9 +136,9 @@ class DnsConfig:
             updated_at=d.get("updatedat", "") or "",
             creds={
                 str(p): {
-                    "id": (item or {}).get("id", "") or "",
-                    "secret": (item or {}).get("secret", "") or "",
-                    "extparam": (item or {}).get("extparam", "") or "",
+                    "id": open_str((item or {}).get("id", "") or "", f"dns.creds.{p}.id"),
+                    "secret": open_str((item or {}).get("secret", "") or "", f"dns.creds.{p}.secret"),
+                    "extparam": open_str((item or {}).get("extparam", "") or "", f"dns.creds.{p}.extparam"),
                 }
                 for p, item in (dns.get("creds") or {}).items()
                 if isinstance(item, dict)
@@ -339,9 +340,9 @@ class Config:
         c.dns_conf = [DnsConfig.from_dict(x) for x in (d.get("dnsconf") or [])]
         c.username = d.get("username", "") or ""
         c.password = d.get("password", "") or ""
-        c.webhook_url = d.get("webhookurl", "") or ""
-        c.webhook_request_body = d.get("webhookrequestbody", "") or ""
-        c.webhook_headers = d.get("webhookheaders", "") or ""
+        c.webhook_url = open_str(d.get("webhookurl", "") or "", "webhookurl")
+        c.webhook_request_body = open_str(d.get("webhookrequestbody", "") or "", "webhookrequestbody")
+        c.webhook_headers = open_str(d.get("webhookheaders", "") or "", "webhookheaders")
         c.not_allow_wan_access = bool(d.get("notallowwanaccess", False))
         c.lang = d.get("lang", "") or ""
         return c
@@ -376,9 +377,10 @@ class Config:
         global _cache_config, _cache_err
         with _cache_lock:
             try:
-                byt = yaml.safe_dump(self.to_dict(), allow_unicode=True, sort_keys=False)
+                data = seal_config(self.to_dict())
+                byt = yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
             except Exception as e:  # noqa: BLE001
-                print(e)
+                log("msg.crypto_encrypt_failed", str(e))
                 return e
             path = get_config_file_path()
             try:

@@ -48,7 +48,8 @@ docker compose down              # stop
 - Open `http://<host-ip>:9876`; the first login creates the account.
 - Config, stats and update records live in `./data` (`myddns_config.yaml`, `myddns_stats.json`,
   `supperddns_updates.jsonl`), so recreating the container keeps them. An existing config can be
-  dropped into `./data` and reused as-is.
+  dropped into `./data` and reused as-is. The encryption key `myddns_secret.key` also lives there,
+  so back it up together with the config, or supply the key via `MYDDNS_SECRET_KEY`.
 - `DDNS_PORT`, `TZ` and `UPDATE_INTERVAL` override the port, timezone and update interval; for
   faster builds in China add `--build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`.
 - "IP from network interface" reads the container interface. To use the host interface, switch to
@@ -106,6 +107,7 @@ python -m pytest tests -q
 
 ## Security
 
+- DNS credentials (provider id / secret / extparam, including the per-provider `creds` copies) and the Webhook URL, headers and body are encrypted with AES-256-GCM (`enc:v1:` prefix) before being written to disk. The key lives in `myddns_secret.key` next to the config (0600) or comes from `MYDDNS_SECRET_KEY`; the account password is always stored as a bcrypt hash
 - The session cookie is `HttpOnly` and `SameSite=Lax`, and gains `Secure` when served over HTTPS
 - State-changing endpoints verify Origin/Referer and reject cross-site requests with 403
 - The public IP probe rejects private, loopback, link-local and reserved targets; the webhook test
@@ -139,7 +141,3 @@ Sign in and open `/dashboard` (the Dashboard link in the config page header):
 ## License
 
 MIT (see LICENSE)
-=======
-# docker-compose
-docker compose files
->>>>>>> 91c51887fa4a3e465f7ccb53fcd6a16d0651975f

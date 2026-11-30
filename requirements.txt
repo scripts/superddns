@@ -6,3 +6,4 @@ publicsuffixlist>=1.0
 idna>=3.6
 dnspython>=2.6
 psutil>=5.9
+cryptography>=42

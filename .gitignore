@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+build/
+dist/
+*.log
+.ddns_go_config.yaml
+.tmp_test/
+myddns_stats.json
+data/
+myddns_config.yaml
+supperddns_updates.jsonl
+myddns_secret.key

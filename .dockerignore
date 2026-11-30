@@ -1,0 +1,17 @@
+.git
+.gitignore
+.github
+.pytest_cache
+.tmp_test
+scratch
+data
+**/__pycache__
+**/*.pyc
+tests
+tools
+myddns_config.yaml
+myddns_stats.json
+supperddns_updates.jsonl
+*.log
+*.md.bak
+myddns_secret.key
